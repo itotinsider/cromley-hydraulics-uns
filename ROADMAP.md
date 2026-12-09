@@ -80,14 +80,6 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 
 ## In progress
 
-### `rca-pids` — P&IDs in the RCA document library
-- **Status:** 🚧 In progress · **Owner:** Claude (for Willem) · **Branch:** `rca-pids` · **PR:** —
-- **Goal:** the RCA library gets the owner's P&IDs: piping, instruments, control loops and tag names for the dam and the units, so the bot (and people) can see which sensor is whose and what acts on it.
-- **Touches:** `rca-demo/build/draw_pids.py` (new), `rca-demo/library/drwpa/drawings/` (new), library index, RCA README, bot instructions, wiki RCA pages. No interface change.
-- **Reserves:** —
-- **Done when:** `DRWPA-DWG-PID-0200` is in the library, generated from `common/namespace.py` point names, listed in the library index and the wiki; tests green.
-- **Notes:** 2026-12-09 Claude: CH instrument tags (teal, `Ux-TE-341B`…) exist on the drawing only; the CH PLC publishes by topic.
-
 (nothing yet)
 
 ## Planned
@@ -133,9 +125,9 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 
 ## Done
 
-### `modelling-pids` — The modelling agent reads the P&IDs
-- **Status:** ✅ Done · **Owner:** Claude (for Willem) · **Branch:** `modelling-pids` · **PR:** [#13](https://github.com/itotinsider/cromley-hydraulics-uns/pull/13), [#14](https://github.com/itotinsider/cromley-hydraulics-uns/pull/14)
-- **Result:** `modelling-demo/model/read_pdf.py` (standard library only) prints the text of every library PDF; the checker reads PDFs through it, so PDF quotes are checked everywhere and a quote from a PDF it cannot read fails. The agent rules say how to read PDFs and drawings; the example model uses the P&ID instrument tags. `model.json` is generated output, ignored by Git. Open: the reader covers what ReportLab writes; other PDFs need it extended.
+### `rca-pids` — P&IDs in the RCA document library
+- **Status:** ✅ Done · **Owner:** Claude (for Willem) · **Branch:** `rca-pids` · **PR:** [#10](https://github.com/itotinsider/cromley-hydraulics-uns/pull/10)
+- **Result:** `DRWPA-DWG-PID-0200` in `rca-demo/library/drwpa/drawings/`: nine A3 sheets (legend, water conveyance, unit, bearings, cooling water, governor HPU, control and protection, instrument index) drawn by `rca-demo/build/draw_pids.py`. Owner's tags are the SCADA point names from `common/namespace.py`; the CH monitoring PLC's instruments are in teal, with tags that exist on the drawing only. Alarm and trip settings are copied by hand from the SCADA and the simulators. No interface change.
 
 ### `modelling-demo` — An AI modelling agent: from the document library to a draft plant model
 - **Status:** ✅ Done · **Owner:** Claude (for Willem) · **Branch:** `modelling-demo` · **PR:** [#11](https://github.com/itotinsider/cromley-hydraulics-uns/pull/11)
