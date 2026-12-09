@@ -1,0 +1,758 @@
+{
+  "meta": {
+    "format": "plant-model/0.1",
+    "title": "Copper Canyon Dam plant model",
+    "scope": "Hand-made example: the Unit 1 turbine guide bearing and what touches it. Not agent output.",
+    "status": "draft"
+  },
+  "sources": [
+    {
+      "id": "asset-register",
+      "path": "library/drwpa/records/asset-register.csv",
+      "title": "Asset register: functional locations, serials, criticality",
+      "role": "master"
+    },
+    {
+      "id": "fmeca",
+      "path": "library/drwpa/records/fmeca_ch-francis-unit.csv",
+      "title": "FMECA of the CH-Francis generating unit",
+      "role": "master"
+    },
+    {
+      "id": "oil-analysis",
+      "path": "library/drwpa/records/oil-analysis_2021-2026.csv",
+      "title": "Bearing oil laboratory results per unit and oil pot",
+      "role": "records",
+      "joins": [
+        {
+          "column": "serial",
+          "matches": "FunctionalLocation.properties.serial"
+        },
+        {
+          "column": "compartment",
+          "matches": "the bearing's short name (TGB, Thrust, UGB, LGB): no column holds a functional location"
+        }
+      ]
+    },
+    {
+      "id": "om-manual",
+      "path": "library/supplier/CH-DOC-OM-0101_CH-Francis-Canyon_O-and-M-Manual_Rev4.pdf",
+      "title": "CH-DOC-OM-0101 O&M manual, Rev 4",
+      "role": "master"
+    },
+    {
+      "id": "pm-plan",
+      "path": "library/drwpa/records/pm-plan.csv",
+      "title": "Preventive and condition-based maintenance plan",
+      "role": "master"
+    },
+    {
+      "id": "schematics",
+      "path": "library/supplier/CH-DOC-DWG-0102_CH-Francis-Canyon_Unit-Schematics_Rev2.pdf",
+      "title": "CH-DOC-DWG-0102 unit schematics, Rev 2",
+      "role": "master"
+    },
+    {
+      "id": "work-orders",
+      "path": "library/drwpa/records/work-orders_2021-2026.csv",
+      "title": "CMMS work order history 2021-2026",
+      "role": "records",
+      "joins": [
+        {
+          "column": "functional_location",
+          "matches": "FunctionalLocation.id"
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "class/turbine-guide-bearing",
+      "type": "EquipmentClass",
+      "name": "Turbine guide bearing",
+      "minted_id": true,
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-BRG-TGB, column equipment_class",
+          "quote": "Turbine guide bearing"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "FM-01",
+      "type": "FailureMode",
+      "name": "OHE: pad overheating, babbitt wiping",
+      "properties": {
+        "item": "Turbine guide bearing (TGB)",
+        "S": 8,
+        "O": 3,
+        "D": 3,
+        "rpn": 72
+      },
+      "evidence": [
+        {
+          "source": "fmeca",
+          "where": "id=FM-01, column failure_mode",
+          "quote": "OHE: pad overheating, babbitt wiping"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "CCD",
+      "type": "FunctionalLocation",
+      "name": "Copper Canyon Dam hydropower plant (3 x 40 MW)",
+      "properties": {
+        "level": "Plant"
+      },
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD, column description",
+          "quote": "Copper Canyon Dam hydropower plant (3 x 40 MW)"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "CCD-CTL",
+      "type": "FunctionalLocation",
+      "name": "Plant control system: unit controllers, plant controller, SCADA",
+      "properties": {
+        "level": "Equipment unit",
+        "criticality": "A"
+      },
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-CTL, column description",
+          "quote": "Plant control system: unit controllers, plant controller, SCADA"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "CCD-U1",
+      "type": "FunctionalLocation",
+      "name": "Unit1 generating unit, 40 MW",
+      "properties": {
+        "level": "Equipment unit",
+        "manufacturer": "Cromley Hydraulics",
+        "model": "CH-Francis Canyon FC-40/100",
+        "serial": "CH-FR-1987-0042",
+        "criticality": "A",
+        "in_service": 1987
+      },
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1, column description",
+          "quote": "Unit1 generating unit, 40 MW"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "CCD-U1-BRG-TGB",
+      "type": "FunctionalLocation",
+      "name": "Turbine guide bearing, oil bath",
+      "properties": {
+        "level": "Maintainable item",
+        "equipment_class": "Turbine guide bearing",
+        "criticality": "A"
+      },
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-BRG-TGB, column description",
+          "quote": "Turbine guide bearing, oil bath"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "CCD-U1-CW-TB",
+      "type": "FunctionalLocation",
+      "name": "Cooling circuit TB (TGB oil cooler)",
+      "properties": {
+        "level": "Maintainable item",
+        "criticality": "B"
+      },
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-CW-TB, column description",
+          "quote": "Cooling circuit TB (TGB oil cooler)"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "CCD-U1-LUB",
+      "type": "FunctionalLocation",
+      "name": "Bearing lubrication (4 oil pots, ISO VG 68)",
+      "properties": {
+        "level": "Subunit",
+        "criticality": "A"
+      },
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-LUB, column description",
+          "quote": "Bearing lubrication (4 oil pots, ISO VG 68)"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "CCD-U1-MON-JB04",
+      "type": "FunctionalLocation",
+      "name": "Junction box JB-U1-04, headcover pit (TGB RTDs to CH PLC)",
+      "properties": {
+        "level": "Maintainable item",
+        "criticality": "C",
+        "in_service": 2026
+      },
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-MON-JB04, column description",
+          "quote": "Junction box JB-U1-04, headcover pit (TGB RTDs to CH PLC)"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "CCD-U1-MON-PLC",
+      "type": "FunctionalLocation",
+      "name": "CH monitoring PLC (retrofit 2026)",
+      "properties": {
+        "level": "Subunit",
+        "criticality": "B",
+        "in_service": 2026
+      },
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-MON-PLC, column description",
+          "quote": "CH monitoring PLC (retrofit 2026)"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "PM-OIL-BRG",
+      "type": "MaintenanceTask",
+      "name": "Bearing oil sampling, all 4 pots (Thrust, UGB, LGB, TGB)",
+      "properties": {
+        "interval_days": 182,
+        "type": "CBM",
+        "status": "Active"
+      },
+      "evidence": [
+        {
+          "source": "pm-plan",
+          "where": "task_id=PM-OIL-BRG, column task",
+          "quote": "Bearing oil sampling, all 4 pots (Thrust, UGB, LGB, TGB)"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "CCD-U1-BRG-TGB/TE-PAD1-A",
+      "type": "Sensor",
+      "name": "TGB pad 1 Pt100, element A",
+      "properties": {
+        "measurand": "temperature",
+        "element": "Pt100"
+      },
+      "minted_id": true,
+      "evidence": [
+        {
+          "source": "om-manual",
+          "where": "section 4.4",
+          "quote": "Element A is wired to the owner's unit controller and used for unit protection."
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "CCD-U1-BRG-TGB/TE-PAD1-B",
+      "type": "Sensor",
+      "name": "TGB pad 1 Pt100, element B",
+      "properties": {
+        "measurand": "temperature",
+        "element": "Pt100"
+      },
+      "minted_id": true,
+      "evidence": [
+        {
+          "source": "om-manual",
+          "where": "section 4.4",
+          "quote": "Element B is wired to the CH monitoring PLC."
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "v1.0/CH/Fleet/DRWPA/CopperCanyon/CH-FR-1987-0042/Bearings/TGB/PadTemp01",
+      "type": "Signal",
+      "name": "TGB pad 1 temperature, CH tree",
+      "properties": {
+        "tree": "CH"
+      },
+      "evidence": [
+        {
+          "source": "fmeca",
+          "where": "id=FM-01, column signals",
+          "quote": "v1.0/CH/Fleet/DRWPA/CopperCanyon/<serial>/Bearings/TGB/PadTemp01..04"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "id": "v1.0/DRWPA/CopperCanyon/Powerhouse/Unit1/TurbineGuideBearingTemp",
+      "type": "Signal",
+      "name": "Turbine guide bearing temperature, DRWPA tree",
+      "properties": {
+        "tree": "DRWPA"
+      },
+      "evidence": [
+        {
+          "source": "fmeca",
+          "where": "id=FM-01, column signals",
+          "quote": "v1.0/DRWPA/CopperCanyon/Powerhouse/<unit>/TurbineGuideBearingTemp"
+        }
+      ],
+      "review": "proposed"
+    }
+  ],
+  "relationships": [
+    {
+      "type": "addresses",
+      "from": "PM-OIL-BRG",
+      "to": "FM-01",
+      "basis": "derived",
+      "reasoning": "The FMECA names oil sampling as the task for FM-01 without a task id; PM-OIL-BRG is the only oil sampling task that covers the TGB pot.",
+      "evidence": [
+        {
+          "source": "fmeca",
+          "where": "id=FM-01, column task",
+          "quote": "Oil sampling quarterly (CH CH-DOC-OM-0101 ch. 10)"
+        },
+        {
+          "source": "pm-plan",
+          "where": "task_id=PM-OIL-BRG, column task",
+          "quote": "Bearing oil sampling, all 4 pots (Thrust, UGB, LGB, TGB)"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "affects",
+      "from": "FM-01",
+      "to": "class/turbine-guide-bearing",
+      "basis": "derived",
+      "reasoning": "The FMECA item and the asset register's equipment class carry the same name, apart from the abbreviation.",
+      "evidence": [
+        {
+          "source": "fmeca",
+          "where": "id=FM-01, column item",
+          "quote": "Turbine guide bearing (TGB)"
+        },
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-BRG-TGB, column equipment_class",
+          "quote": "Turbine guide bearing"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "applies_to",
+      "from": "PM-OIL-BRG",
+      "to": "CCD-U1-LUB",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "pm-plan",
+          "where": "task_id=PM-OIL-BRG, column functional_location",
+          "quote": "CCD-U1/U2/U3-LUB"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "depends_on",
+      "from": "CCD-U1-BRG-TGB",
+      "to": "CCD-U1-CW-TB",
+      "basis": "stated",
+      "properties": {
+        "kind": "cooling"
+      },
+      "evidence": [
+        {
+          "source": "schematics",
+          "where": "sheet 1",
+          "quote": "Headcover: TURBINE GUIDE BEARING (TGB), oil bath, own cooling circuit TB"
+        },
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-CW-TB, column description",
+          "quote": "Cooling circuit TB (TGB oil cooler)"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "detected_by",
+      "from": "FM-01",
+      "to": "v1.0/CH/Fleet/DRWPA/CopperCanyon/CH-FR-1987-0042/Bearings/TGB/PadTemp01",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "fmeca",
+          "where": "id=FM-01, column signals",
+          "quote": "v1.0/CH/Fleet/DRWPA/CopperCanyon/<serial>/Bearings/TGB/PadTemp01..04"
+        },
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1, column serial",
+          "quote": "CH-FR-1987-0042"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "detected_by",
+      "from": "FM-01",
+      "to": "v1.0/DRWPA/CopperCanyon/Powerhouse/Unit1/TurbineGuideBearingTemp",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "fmeca",
+          "where": "id=FM-01, column signals",
+          "quote": "v1.0/DRWPA/CopperCanyon/Powerhouse/<unit>/TurbineGuideBearingTemp"
+        },
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1, column description",
+          "quote": "Unit1 generating unit, 40 MW"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "instance_of",
+      "from": "CCD-U1-BRG-TGB",
+      "to": "class/turbine-guide-bearing",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-BRG-TGB, column equipment_class",
+          "quote": "Turbine guide bearing"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "measures",
+      "from": "CCD-U1-BRG-TGB/TE-PAD1-A",
+      "to": "CCD-U1-BRG-TGB",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "om-manual",
+          "where": "section 4.4",
+          "quote": "Pad 1 of every bearing carries a dual-element Pt100"
+        },
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1, column model",
+          "quote": "CH-Francis Canyon FC-40/100"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "measures",
+      "from": "CCD-U1-BRG-TGB/TE-PAD1-B",
+      "to": "CCD-U1-BRG-TGB",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "om-manual",
+          "where": "section 4.4",
+          "quote": "Pad 1 of every bearing carries a dual-element Pt100"
+        },
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1, column model",
+          "quote": "CH-Francis Canyon FC-40/100"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "part_of",
+      "from": "CCD-CTL",
+      "to": "CCD",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-CTL, column parent",
+          "quote": "CCD"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "part_of",
+      "from": "CCD-U1",
+      "to": "CCD",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1, column parent",
+          "quote": "CCD"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "part_of",
+      "from": "CCD-U1-BRG-TGB",
+      "to": "CCD-U1",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-BRG-TGB, column parent",
+          "quote": "CCD-U1"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "part_of",
+      "from": "CCD-U1-CW-TB",
+      "to": "CCD-U1",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-CW-TB, column parent",
+          "quote": "CCD-U1"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "part_of",
+      "from": "CCD-U1-LUB",
+      "to": "CCD-U1",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-LUB, column parent",
+          "quote": "CCD-U1"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "part_of",
+      "from": "CCD-U1-MON-JB04",
+      "to": "CCD-U1",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-MON-JB04, column parent",
+          "quote": "CCD-U1"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "part_of",
+      "from": "CCD-U1-MON-PLC",
+      "to": "CCD-U1",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-MON-PLC, column parent",
+          "quote": "CCD-U1"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "published_as",
+      "from": "CCD-U1-BRG-TGB/TE-PAD1-A",
+      "to": "v1.0/DRWPA/CopperCanyon/Powerhouse/Unit1/TurbineGuideBearingTemp",
+      "basis": "derived",
+      "reasoning": "The DRWPA tree has one TGB temperature, and the owner only reads pad 1 element A, so this topic should carry that element.",
+      "evidence": [
+        {
+          "source": "fmeca",
+          "where": "id=FM-01, column detection",
+          "quote": "customer RTD pad 1 only"
+        },
+        {
+          "source": "schematics",
+          "where": "sheet 3, note 1",
+          "quote": "The owner's control room sees one pad per bearing (element A)."
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "published_as",
+      "from": "CCD-U1-BRG-TGB/TE-PAD1-B",
+      "to": "v1.0/CH/Fleet/DRWPA/CopperCanyon/CH-FR-1987-0042/Bearings/TGB/PadTemp01",
+      "basis": "derived",
+      "reasoning": "The CH PLC reads element B of pad 1 and publishes pad temperatures by number, so PadTemp01 should be this element.",
+      "evidence": [
+        {
+          "source": "om-manual",
+          "where": "section 4.4",
+          "quote": "Element B is wired to the CH monitoring PLC."
+        },
+        {
+          "source": "om-manual",
+          "where": "section 9.2",
+          "quote": "The PLC publishes to the site MQTT broker under"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "read_by",
+      "from": "CCD-U1-BRG-TGB/TE-PAD1-A",
+      "to": "CCD-CTL",
+      "basis": "derived",
+      "reasoning": "The asset register has no separate location for the Unit 1 controller; CCD-CTL holds the unit controllers.",
+      "evidence": [
+        {
+          "source": "om-manual",
+          "where": "section 4.4",
+          "quote": "Element A is wired to the owner's unit controller and used for unit protection."
+        },
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-CTL, column notes",
+          "quote": "Unit protection on bearing element A, governor oil pressure, overspeed"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "read_by",
+      "from": "CCD-U1-BRG-TGB/TE-PAD1-B",
+      "to": "CCD-U1-MON-PLC",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "om-manual",
+          "where": "section 4.4",
+          "quote": "Element B is wired to the CH monitoring PLC."
+        },
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-MON-PLC, column description",
+          "quote": "CH monitoring PLC (retrofit 2026)"
+        }
+      ],
+      "review": "proposed"
+    },
+    {
+      "type": "wired_via",
+      "from": "CCD-U1-BRG-TGB/TE-PAD1-B",
+      "to": "CCD-U1-MON-JB04",
+      "basis": "stated",
+      "evidence": [
+        {
+          "source": "om-manual",
+          "where": "section 9.4",
+          "quote": "local junction boxes (JB-x-01 upper bracket, JB-x-02 lower bracket, JB-x-04 headcover pit)"
+        },
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-MON-JB04, column description",
+          "quote": "Junction box JB-U1-04, headcover pit (TGB RTDs to CH PLC)"
+        }
+      ],
+      "review": "proposed"
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-001",
+      "about": [
+        "CCD-U1-CW-TB"
+      ],
+      "question": "Should CCD-U1-CW-TB sit under CCD-U1-CW (Cooling water system) instead of directly under CCD-U1?",
+      "why": "The asset register gives CCD-U1 as parent for every maintainable item, also where a subunit with a matching name exists. The model keeps the stated parent, so the hierarchy is flatter than the naming suggests.",
+      "ask": "Owner of the asset register (maintenance planning)",
+      "evidence": [
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-CW-TB, column parent",
+          "quote": "CCD-U1"
+        },
+        {
+          "source": "asset-register",
+          "where": "functional_location=CCD-U1-CW, column description",
+          "quote": "Cooling water system"
+        }
+      ]
+    },
+    {
+      "id": "Q-002",
+      "about": [
+        "FM-01",
+        "PM-OIL-BRG"
+      ],
+      "question": "The FMECA assumes quarterly oil sampling for FM-01, the PM plan samples every 182 days. Which one is right?",
+      "why": "The detection score of FM-01 rests on an interval the plant no longer keeps.",
+      "ask": "Reliability engineer",
+      "evidence": [
+        {
+          "source": "fmeca",
+          "where": "id=FM-01, column note",
+          "quote": "D=3 assumes quarterly sampling. PM plan is semi-annual since MOC-2025-004: review requested."
+        },
+        {
+          "source": "pm-plan",
+          "where": "task_id=PM-OIL-BRG, column basis",
+          "quote": "MOC-2025-004 (was 91 days per CH-DOC-OM-0101)"
+        }
+      ]
+    },
+    {
+      "id": "Q-003",
+      "about": [
+        "CCD-U1-BRG-TGB/TE-PAD1-A",
+        "CCD-U1-BRG-TGB/TE-PAD1-B"
+      ],
+      "question": "Do the bearing RTDs have instrument tag numbers?",
+      "why": "The manual and the schematics describe the RTDs by pad and element only, so the model had to mint their ids. An instrument index would replace them.",
+      "ask": "Instrumentation engineer",
+      "evidence": [
+        {
+          "source": "schematics",
+          "where": "sheet 1",
+          "quote": "TE TGB pads 1-4 (pad 1 dual A/B)"
+        }
+      ]
+    }
+  ]
+}

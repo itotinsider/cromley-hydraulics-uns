@@ -112,11 +112,22 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 - **Goal:** the behaviour tests take ~2.5 min (40 tests, hours of simulated time). Share warm
   simulations between signatures or shorten compressed durations, target < 60 s.
 
+### `modelling-demo-first-run` — A recorded first run of the modelling agent
+- **Status:** 💡 Idea · **Owner:** — · **Branch:** — · **PR:** —
+- **Goal:** run the modelling agent on Unit 1, review the draft, and commit the result as `modelling-demo/model/model.json` with an example transcript, so the wiki can show real numbers (how many entries, how many derived, what it missed) as the RCA demo does.
+- **Touches:** `modelling-demo/` (a first `model.json`, an example run, maybe a small graph view), `modelling-demo/bot/CLAUDE.md` where the run shows a rule is unclear, the wiki page.
+- **Depends on:** `modelling-demo`.
+- **Notes:** 2026-12-09 Claude: the rules were written without an agent run. Expect changes to them.
+
 ## Parked / dropped
 
 (nothing yet)
 
 ## Done
+
+### `modelling-demo` — An AI modelling agent: from the document library to a draft plant model
+- **Status:** ✅ Done · **Owner:** Claude (for Willem) · **Branch:** `modelling-demo` · **PR:** [#11](https://github.com/itotinsider/cromley-hydraulics-uns/pull/11)
+- **Result:** `modelling-demo/`: the agent's ground rules (`bot/CLAUDE.md`), the `plant-model/0.1` format, a checker that looks every quote up in its source, a hand-made example for the Unit 1 turbine guide bearing and `workspace.sh`. Tests for the example and the checker, the wiki page *Modelling with Claude*. No interface change. No agent run yet: see `modelling-demo-first-run`.
 
 ### `scada-hp-hmi` — A high-performance (ISA-101) hydro SCADA for DRWPA
 - **Status:** ✅ Done · **Owner:** Claude (for David and Willem) · **Branch:** `scada-hp-hmi` · **PR:** [#9](https://github.com/itotinsider/cromley-hydraulics-uns/pull/9)

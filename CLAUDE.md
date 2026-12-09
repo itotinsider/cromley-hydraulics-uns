@@ -24,7 +24,7 @@ scope**: they are what the edge / IIoT vendors bring in the next step of the cas
 Keep this file current. It is the main knowledge carrier between sessions.
 
 **Other docs to keep current:**
-- **The wiki (`wiki/*.md`):** the user documentation (21 pages). Update the page whose topic you
+- **The wiki (`wiki/*.md`):** the user documentation (22 pages). Update the page whose topic you
   change (new topic, scenario, screen, env var), and keep its examples working.
   - **Source in the repo, published by script:** `tools/publish_wiki.py [--dry-run]` copies
     `wiki/*.md` and `wiki/images/*.png` to `<repo>.wiki.git`. `.github/workflows/wiki.yml` runs it
@@ -80,6 +80,8 @@ exports/                 bind mount: CSVs Node-RED writes (git-ignored)
 rca-demo/                RCA bot demo: document library (library/), instructor answer key, generators (build/),
                          recorded historian per scenario (history/), bot instructions (bot/), run_rca.sh,
                          replay.sh (plays a recorded history on the stack: the control room's view)
+modelling-demo/          modelling agent demo on the same library: agent instructions (bot/), model format,
+                         checker and a hand-made example (model/), workspace.sh
 ```
 
 ## Commands
@@ -330,6 +332,27 @@ Further: `flood`, `generator_trip`, `trash_debris` (dam); `cooler_fouling`, `oil
 - **Mosquitto** `2.0.22`, anonymous, persistence on (retained values survive a broker restart; delete
   `mosquitto/data/mosquitto.db` to start clean).
 
+## Modelling demo (`modelling-demo/`)
+
+An agent drafts a plant model (`plant-model/0.1`, one JSON file: sources, nodes, relationships,
+open questions) from `rca-demo/library/`; a person reviews it in a PR. Wiki: *Modelling with Claude*.
+
+- **The agent's rules are `modelling-demo/bot/CLAUDE.md`**, in `bot/` so Claude Code doesn't load
+  them while working on the repo. `workspace.sh` copies them into a workspace outside the repo
+  (same reason and same deny rules as `rca-demo/run_rca.sh`). The hand-made example never goes
+  into the workspace: the agent would copy it.
+- **The vocabulary lives in two places:** `model/MODEL-FORMAT.md` (for the agent and people) and
+  `NODE_TYPES` / `REL_TYPES` in `model/check_model.py`. Change both;
+  `test_model_format_names_the_checkers_vocabulary` fails otherwise.
+- **The checker looks every quote up in its source** (CSV and text directly, PDFs through
+  `pdftotext` when installed; the test image has none, so PDF quotes are only checked on a machine
+  that has it). `test_example_model_passes_the_checker` keeps `model.example.json` in step with
+  the library: regenerating the records or the PDFs can break a quote.
+- **Design choices:** failure modes attach to the equipment class, sensors and signals exist per
+  unit; work orders, oil samples and logs are `records` sources with join columns, not nodes; an
+  agent only writes `review: proposed` and never changes an accepted or rejected item.
+- No agent run is recorded yet (ROADMAP `modelling-demo-first-run`).
+
 ## Tests and the interface inventory
 
 **Goal (as in HCW):** consistent behaviour and stable interfaces as the model grows, not a perfect
@@ -341,6 +364,7 @@ generated, never edited.
 | `test_inventory` | committed `inventory/` == code (full diff on failure); `INTERFACE_VERSION` raised with every interface change (`INTERFACE_DIGEST` in `common/namespace.py`, the failure prints the new value) | 1 s |
 | `test_contracts` | namespace rules; dam/CH publish exactly their trees; hardwired, context, commands, SCADA alarms, PLC alarms; scenario ids/letters; hidden faults; pages, Node-RED, MQTT Explorer seed and docs only name existing paths/topics; wiki links | 1 s |
 | `test_behaviour` | `Sim`: steady state 30 min (no alarms, at setpoint, out of the rough zone), ranges, typical values, repeatability, stop/start, ESD + reset, minimum flow, plant controller sweep, LOCAL mode, refusals, hardwired loss, waveform shape, **one signature per scenario** (`SIGNATURES`; a new scenario fails `test_every_scenario_has_a_signature`), repair | ~140 s |
+| `test_modelling_demo` | the hand-made example model passes `modelling-demo/model/check_model.py` against the library; the checker rejects an invented quote and a dangling link; format document and checker name the same vocabulary | 1 s |
 | `test_e2e` | mosquitto + all five services as processes: every inventory topic on the broker with the right payload keys and units, nothing extra, waveforms, hardwired, HTTP routes, SCADA command round trip, bare-value MQTT command, viewer, instructor + a hidden scenario, killing the CH PLCs (last will, hardwired fault, no trip) | ~20 s |
 
 **Workflow per change:** run the tests before every commit (CI runs them on every PR:
