@@ -2,7 +2,7 @@
 
 An AI agent (Claude Code) reads Copper Canyon Dam's documents and records and drafts one plant
 model: which equipment exists, how it relates, what measures it and what can go wrong with it.
-Every entry cites its source, a person reviews the draft in a pull request, and a checker refuses
+Every entry cites its source, a person reviews the draft, and a checker refuses
 what cannot be traced back. It uses the same document library as the RCA demo
 (`../rca-demo/library/`). Everything is fictional and for training only.
 
@@ -15,7 +15,7 @@ what cannot be traced back. It uses the same document library as the RCA demo
 | `model/check_model.py` | The checker: structure, links, citations, sort order and every quote against its source (standard library only) | **Yes** |
 | `model/read_pdf.py` | Prints the text of a library PDF page by page (manuals, schematics, P&IDs, RCA reports). The agent quotes from it and the checker reads PDFs through it (standard library only) | **Yes** |
 | `model/model.example.json` | A hand-made example: the Unit 1 turbine guide bearing and what touches it. Not agent output | **No**: the agent would copy it |
-| `model/model.json` | The model itself, once a draft has been reviewed and merged. Not there yet | Yes, to continue from |
+| `model/model.json` | The model itself: output you generate by running the agent, and then review. Git ignores it | Yes, to continue from |
 | `workspace.sh` | Builds an isolated workspace outside the repo and prints how to start | No |
 
 `bot/CLAUDE.md` sits in `bot/` and not at the top of this folder, so that Claude Code does not

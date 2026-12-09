@@ -112,7 +112,7 @@ Used on every node and every relationship, at least once.
 
 Two-space indent, UTF-8, one field per line. `sources` and `open_questions` by `id`; `nodes` by
 `type`, then `id`; `relationships` by `type`, then `from`, then `to`. A stable order is what makes
-a pull request on this file readable.
+a comparison of two versions of this file readable.
 
 ## Checking
 

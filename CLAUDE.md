@@ -336,7 +336,11 @@ Further: `flood`, `generator_trip`, `trash_debris` (dam); `cooler_fouling`, `oil
 ## Modelling demo (`modelling-demo/`)
 
 An agent drafts a plant model (`plant-model/0.1`, one JSON file: sources, nodes, relationships,
-open questions) from `rca-demo/library/`; a person reviews it in a PR. Wiki: *Modelling with Claude*.
+open questions) from `rca-demo/library/`; a person reviews it. Wiki: *Modelling with Claude*.
+
+- **`model/model.json` is generated output and git-ignored:** whoever runs the demo generates
+  their own (workspace → agent → copy back → checker), reviews it in that file, and the next
+  workspace continues from it. Only `model.example.json` is tracked. Never commit a model.
 
 - **The agent's rules are `modelling-demo/bot/CLAUDE.md`**, in `bot/` so Claude Code doesn't load
   them while working on the repo. `workspace.sh` copies them into a workspace outside the repo
@@ -356,7 +360,7 @@ open questions) from `rca-demo/library/`; a person reviews it in a PR. Wiki: *Mo
 - **Design choices:** failure modes attach to the equipment class, sensors and signals exist per
   unit; work orders, oil samples and logs are `records` sources with join columns, not nodes; an
   agent only writes `review: proposed` and never changes an accepted or rejected item.
-- No agent run is recorded yet (ROADMAP `modelling-demo-first-run`).
+- No agent run is recorded yet (ROADMAP `modelling-demo-first-run`): the wiki has no real numbers.
 
 ## Tests and the interface inventory
 

@@ -5,7 +5,7 @@ Dam turn its existing documents and records into one plant model: which equipmen
 relates, what measures it and what can go wrong with it. The turbines are CH-Francis "Canyon" units
 from Cromley Hydraulics (CH). Everything here is fictional and for training only.
 
-You draft the model. A DRWPA engineer reviews it in a pull request and decides what is accepted.
+You draft the model. A DRWPA engineer reviews it and decides what is accepted.
 Nothing you write is master data until a person has accepted it.
 
 ## What you have (this folder only)

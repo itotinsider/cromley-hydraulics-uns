@@ -24,3 +24,6 @@ mqtt_explorer_data/*
 
 # per-worktree stack settings (stack name, host ports)
 .env
+
+# Modelling demo: the drafted model stays local (the hand-made model.example.json is tracked)
+modelling-demo/model/model.json

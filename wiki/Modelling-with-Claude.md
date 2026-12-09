@@ -17,7 +17,7 @@
 Every plant sits on a pile of documents that already describe it: an asset register, drawings,
 manuals, a FMECA, a maintenance plan. This demo lets an AI agent (Claude Code) read that pile for
 Copper Canyon Dam and draft one **plant model** from it: which equipment exists, how it relates,
-what measures it and what can go wrong with it. A person reviews the draft in a pull request, and
+what measures it and what can go wrong with it. A person reviews the draft, and
 a checker refuses anything that cannot be traced back to a source.
 
 It uses the document library of the [RCA demo](RCA-demo-walkthrough). The files are in
@@ -55,7 +55,7 @@ The agent reads them from `CLAUDE.md` at the start of every session. In short:
 
 | Rule | Why |
 | --- | --- |
-| The agent drafts, a person decides | Nothing is master data until someone accepted it in a pull request |
+| The agent drafts, a person decides | Nothing is master data until a person accepted it |
 | This folder only | No web, and no general knowledge presented as site fact |
 | Every node and relationship cites its evidence | Source, place and a quote of at most 25 words, copied exactly |
 | Stated or derived | *Stated*: the source says it. *Derived*: the agent matched two things the sources don't equate. Reviewers read the derived ones first |
@@ -156,12 +156,14 @@ runs the checker itself before it finishes and may not edit it.
 
 ## Review it like a colleague's draft
 
-1. Copy the agent's `model/model.json` onto a branch of the repo (the script prints the command)
-   and open a pull request. The file is sorted, so a later run only changes the lines that changed.
+1. Copy the agent's `model/model.json` to `modelling-demo/model/model.json` and run the checker
+   (the script prints both commands). The model is output you generate yourself: Git ignores the
+   file, the repo only holds the hand-made example. The file is sorted, so comparing two runs
+   (`diff`) only shows the lines that changed.
 2. Read the **derived** relationships first, then the open questions.
 3. Spot-check a few citations: open the source at the place given and read the quote in context.
 4. Set what you agree with to `"review": "accepted"` and what is wrong to `"rejected"`, with the
-   fix in the same pull request. From then on the agent leaves those items alone.
+   fix, in that file. The next workspace starts from it, and the agent leaves those items alone.
 
 See also [RCA with Claude: a guide for engineers](RCA-guide-for-engineers) and
 [Example Unified Namespace](Example-Unified-Namespace).

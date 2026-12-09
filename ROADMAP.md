@@ -130,8 +130,8 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 
 ### `modelling-demo-first-run` — A recorded first run of the modelling agent
 - **Status:** 💡 Idea · **Owner:** — · **Branch:** — · **PR:** —
-- **Goal:** run the modelling agent on Unit 1, review the draft, and commit the result as `modelling-demo/model/model.json` with an example transcript, so the wiki can show real numbers (how many entries, how many derived, what it missed) as the RCA demo does.
-- **Touches:** `modelling-demo/` (a first `model.json`, an example run, maybe a small graph view), `modelling-demo/bot/CLAUDE.md` where the run shows a rule is unclear, the wiki page.
+- **Goal:** run the modelling agent on Unit 1, review the draft, and record an example transcript and the numbers (not the model: `model.json` is generated output, Git ignores it), so the wiki can show real numbers (how many entries, how many derived, what it missed) as the RCA demo does.
+- **Touches:** `modelling-demo/` (an example run, maybe a small graph view), `modelling-demo/bot/CLAUDE.md` where the run shows a rule is unclear, the wiki page.
 - **Depends on:** `modelling-demo`.
 - **Notes:** 2026-12-09 Claude: the rules were written without an agent run. Expect changes to them.
 
