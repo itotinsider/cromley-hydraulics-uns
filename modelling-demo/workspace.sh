@@ -5,7 +5,7 @@
 #
 # The workspace lives outside the repo (Claude Code would otherwise load the repo's CLAUDE.md,
 # which names the scenarios). It holds only library/, inventory/topics.csv, the agent's CLAUDE.md
-# and model/ (format, checker, PDF reader, and the model from Git when there is one): never the hand-made
+# and model/ (format, checker, PDF reader, and your model from an earlier run when there is one): never the hand-made
 # example, the RCA answer key or the simulators.
 set -euo pipefail
 
@@ -40,7 +40,7 @@ A first prompt:
 Then the model:
   Draft the plant model for Unit 1.
 
-Bring the result back for review, on a branch of the repo:
+Bring the result back for review (Git ignores the file: it is your own output):
   cp "$WS/model/model.json" "$DEMO/model/model.json"
   python3 "$DEMO/model/check_model.py" "$DEMO/model/model.json" --library "$REPO/rca-demo"
 EOF
