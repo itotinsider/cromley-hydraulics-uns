@@ -9,7 +9,7 @@ Hydraulics. Everything is fictional and for training only.
 
 | Folder | For | Give it to the bot? |
 | --- | --- | --- |
-| `library/` | The documents and records the bot reads: supplier manual, schematics and service bulletin; DRWPA asset register, FMECA, PM plan, work orders, oil analysis, MOC register, shift log, procedures and three previous RCA reports | **Yes** (plus the live broker) |
+| `library/` | The documents and records the bot reads: supplier manual, schematics and service bulletin; DRWPA P&IDs, asset register, FMECA, PM plan, work orders, oil analysis, MOC register, shift log, procedures and three previous RCA reports | **Yes** (plus the live broker) |
 | `history/<scenario>/historian/` | Recorded historian export for one scenario: weeks of both trees up to and after the failure | **Yes**, only the one being investigated |
 | `history/<scenario>/run.json` | What the recorder did: timeline, fault profile, event time, the prompt | **No**, presenters only |
 | `bot/` | The bot's instructions (`CLAUDE.md`), the grading prompt and an example run (`example-scenario-A/`: chat answer, report, grade) | Its `CLAUDE.md` only |
@@ -39,13 +39,15 @@ The bot must never see the instructor station or this folder's answer key: hidde
 python3 rca-demo/build/generate_records.py   # CSVs in library/drwpa/records/ (deterministic)
 python3 rca-demo/build/render_pdf.py         # PDFs from build/src/*.md (ReportLab)
 python3 rca-demo/build/draw_schematics.py    # CH-DOC-DWG-0102 schematic sheets
+python3 rca-demo/build/draw_pids.py          # DRWPA-DWG-PID-0200 P&IDs (tags, topics and ranges from common/namespace.py)
 ```
 
 Requires Python 3 with `reportlab` and `pypdf` (without `pypdf` the PDFs get the build date and
 ReportLab as producer instead of the document date and author). Without installing anything:
 `docker run --rm -v "$PWD":/w -w /w python:3.12-slim sh -c "pip install -q reportlab pypdf && python rca-demo/build/render_pdf.py"`.
-Values (limits, normal ranges, rough zone) match the
-simulators (`common/turbine.py`, `chplc/model.py`, `damsim/model.py`); change them together.
+Values (limits, normal ranges, rough zone, and on the P&IDs the alarm and trip settings, the cause
+and effect table and the automatic functions) match the
+simulators and the SCADA (`scada/main.py`) (`common/turbine.py`, `chplc/model.py`, `damsim/model.py`); change them together.
 
 ## Historian data
 

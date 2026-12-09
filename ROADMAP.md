@@ -80,6 +80,14 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 
 ## In progress
 
+### `rca-pids` — P&IDs in the RCA document library
+- **Status:** 🚧 In progress · **Owner:** Claude (for Willem) · **Branch:** `rca-pids` · **PR:** —
+- **Goal:** the RCA library gets the owner's P&IDs: piping, instruments, control loops and tag names for the dam and the units, so the bot (and people) can see which sensor is whose and what acts on it.
+- **Touches:** `rca-demo/build/draw_pids.py` (new), `rca-demo/library/drwpa/drawings/` (new), library index, RCA README, bot instructions, wiki RCA pages. No interface change.
+- **Reserves:** —
+- **Done when:** `DRWPA-DWG-PID-0200` is in the library, generated from `common/namespace.py` point names, listed in the library index and the wiki; tests green.
+- **Notes:** 2026-12-09 Claude: CH instrument tags (teal, `Ux-TE-341B`…) exist on the drawing only; the CH PLC publishes by topic.
+
 (nothing yet)
 
 ## Planned

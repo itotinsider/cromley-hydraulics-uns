@@ -21,6 +21,12 @@ MQTT broker (customer tree `v1.0/DRWPA/CopperCanyon/…`, CH monitoring PLC tree
 | `supplier/CH-DOC-DWG-0102_CH-Francis-Canyon_Unit-Schematics_Rev2.pdf` | Three schematic sheets: unit arrangement and sensors, cooling water system, bearing RTD wiring |
 | `supplier/CH-SB-2026-03_Service-Bulletin_CH-PLC-RTD-Connectors.pdf` | Service bulletin on CH PLC RTD connectors in humid locations |
 
+## DRWPA drawings (`drwpa/drawings/`, PDF)
+
+| File | What it is |
+| --- | --- |
+| `DRWPA-DWG-PID-0200_Copper-Canyon-Dam_P-and-IDs_RevD.pdf` | Piping and instrumentation diagrams, 9 sheets (A3): legend and tag numbering; reservoir, spillway, bottom outlet, intake and penstock; unit water path, governor and generator; bearings; cooling water; governor HPU; control, protection (cause and effect) and sequence; instrument index. Owner's instruments carry the SCADA point names (`CC-LI-101`, `U1-TI-304`) with their topics, ranges, alarm and trip settings; the CH monitoring PLC's instruments are in teal with their CH topics |
+
 ## DRWPA records (`drwpa/records/`, CSV)
 
 | File | What it is |

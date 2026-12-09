@@ -77,7 +77,8 @@ nodered_data/flows.json  the only tracked file in nodered_data/ (hand-written, 3
 mqtt_explorer_data/settings.json   the seeded "Copper Canyon Dam" connection (only file tracked there)
 data/                    bind mount: ch_plc_counters.json, scada_historian.db (git-ignored)
 exports/                 bind mount: CSVs Node-RED writes (git-ignored)
-rca-demo/                RCA bot demo: document library (library/), instructor answer key, generators (build/),
+rca-demo/                RCA bot demo: document library (library/, incl. the P&IDs drawn by build/draw_pids.py from
+                         namespace.py point names), instructor answer key, generators (build/),
                          recorded historian per scenario (history/), bot instructions (bot/), run_rca.sh,
                          replay.sh (plays a recorded history on the stack: the control room's view)
 ```
