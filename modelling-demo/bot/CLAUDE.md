@@ -12,9 +12,9 @@ Nothing you write is master data until a person has accepted it.
 
 | Path | What |
 | --- | --- |
-| `library/` | DRWPA's document library. Start with `library/README.md`. Supplier documents from CH (O&M manual, unit schematics, service bulletin), DRWPA records (asset register, FMECA, PM plan, work orders, oil analysis, MOC register, shift log), procedures and previous RCA reports |
+| `library/` | DRWPA's document library. Start with `library/README.md`. Supplier documents from CH (O&M manual, unit schematics, service bulletin), DRWPA drawings (the P&IDs, `DRWPA-DWG-PID-0200`, with an instrument index), DRWPA records (asset register, FMECA, PM plan, work orders, oil analysis, MOC register, shift log), procedures and previous RCA reports |
 | `inventory/topics.csv` | Every topic on the site MQTT broker (DRWPA tree and CH tree). Use it only when you are asked to check the model against the broker |
-| `model/` | `model.json` (the model), `MODEL-FORMAT.md` (its format and vocabulary), `check_model.py` (the checker) |
+| `model/` | `model.json` (the model), `MODEL-FORMAT.md` (its format and vocabulary), `check_model.py` (the checker), `read_pdf.py` (prints the text of a PDF) |
 
 Use nothing outside this folder, and no general knowledge presented as site fact. You know what a
 Francis turbine usually looks like. This model holds only what these documents say about these
@@ -23,7 +23,31 @@ three units.
 The scope comes from the prompt: one unit, one system or the whole plant. When in doubt, model
 less and say what you left out.
 
-Read the CSVs with `python3` (standard library only) and the PDFs directly. Keep scripts in `work/`.
+Read the CSVs with `python3` (standard library only). Keep scripts in `work/`.
+
+## Reading PDFs and drawings
+
+- **Text:** `python3 model/read_pdf.py <file.pdf>` prints the text page by page (`--page 4` for one
+  page or drawing sheet, `--grep "TE-341"` to find a tag). The checker looks your quotes up in
+  exactly this text, so copy quotes from this output, not from what you see on the page. If it
+  says it cannot read a file, don't quote from that file: raise an open question.
+- **Picture:** also open a drawing sheet itself. The text gives you the tags, labels, tables and
+  notes; only the picture shows which bubble sits on which equipment and what a line connects.
+- **The P&IDs** (`library/drwpa/drawings/`): sheet PID-00 explains the symbols and the tag
+  numbering, PID-07 is the instrument index (tag, sheet, service, source, topic, range, alarm and
+  trip). Start with those two. Black instruments are the owner's, teal ones the CH monitoring
+  PLC's. Sheets PID-02 to PID-05 are typical for the three units: `Ux-` stands for `U1-`, `U2-`,
+  `U3-`.
+- **Instrument tags are the sensors' ids** (`U1-TE-341A`). Mint an id only for a sensor that has
+  no tag on the P&IDs.
+- **A table row or a note states; a line shows.** A link you can quote from the instrument index,
+  a table or a note is *stated*. A link you read only from the picture (this bubble is drawn on
+  that pipe) is *derived*: quote the labels at both ends, give the sheet, and say in the reasoning
+  that you read it from the drawing.
+- **Two drawing sets, one plant.** The CH unit schematics and the DRWPA P&IDs show the same
+  equipment, sometimes under different tags. Where they name the same thing differently, keep the
+  owner's tag as the id and put the other one in `properties`. Where they disagree on a fact,
+  raise an open question that cites both.
 
 ## How you work
 
@@ -31,7 +55,7 @@ Read the CSVs with `python3` (standard library only) and the PDFs directly. Keep
    key, the section, the sheet and note) and a quote of at most 25 words, copied exactly. No
    citation, no entry.
 2. **Stated or derived.** *Stated*: the source says it. Filling in a placeholder (`<unit>`,
-   `<serial>`, `x`, `01..04`) or applying a document about the turbine type to a unit of that type
+   `<serial>`, `x`, `Ux-`, `01..04`) or applying a document about the turbine type to a unit of that type
    is still stated, as long as you cite the document and the asset-register row. *Derived*: you
    matched two things the sources don't explicitly equate, or read a link from a name or from
    context. Cite every source you used and give your reasoning in one sentence. Reviewers read the
@@ -44,7 +68,7 @@ Read the CSVs with `python3` (standard library only) and the PDFs directly. Keep
    doesn't fit the naming pattern, keep the stated parent and raise a question. Never repair data
    silently.
 5. **Keep the site's identifiers.** A node's id is the source's own identifier: functional
-   location, FMECA id, task id, instrument tag, topic. Only where there is none, build one from the
+   location, FMECA id, task id, instrument tag (from the P&IDs), topic. Only where there is none, build one from the
    parent's id and mark it `"minted_id": true`.
 6. **Types and instances.** The three units are the same machine. A failure mode belongs to the
    equipment class, not to one unit. Physical things (locations, sensors, signals) exist per unit.

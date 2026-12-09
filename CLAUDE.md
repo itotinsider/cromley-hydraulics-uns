@@ -346,8 +346,12 @@ open questions) from `rca-demo/library/`; a person reviews it in a PR. Wiki: *Mo
   `NODE_TYPES` / `REL_TYPES` in `model/check_model.py`. Change both;
   `test_model_format_names_the_checkers_vocabulary` fails otherwise.
 - **The checker looks every quote up in its source** (CSV and text directly, PDFs through
-  `pdftotext` when installed; the test image has none, so PDF quotes are only checked on a machine
-  that has it). `test_example_model_passes_the_checker` keeps `model.example.json` in step with
+  `model/read_pdf.py`: standard library only, reads the Type 1 / WinAnsi text ReportLab writes,
+  ASCII85 + Flate streams; text shown without a move in between is joined, every text move is a
+  new line. `pdftotext` only as a fallback; an unreadable PDF fails). The agent quotes from the
+  same reader, and `bot/CLAUDE.md` tells it how to read the P&IDs (index sheets first, a table row
+  or note is stated, a link read from a drawn line is derived). A PDF made with another tool
+  (embedded fonts, object streams) needs the reader extended. `test_example_model_passes_the_checker` keeps `model.example.json` in step with
   the library: regenerating the records or the PDFs can break a quote.
 - **Design choices:** failure modes attach to the equipment class, sensors and signals exist per
   unit; work orders, oil samples and logs are `records` sources with join columns, not nodes; an
@@ -365,7 +369,7 @@ generated, never edited.
 | `test_inventory` | committed `inventory/` == code (full diff on failure); `INTERFACE_VERSION` raised with every interface change (`INTERFACE_DIGEST` in `common/namespace.py`, the failure prints the new value) | 1 s |
 | `test_contracts` | namespace rules; dam/CH publish exactly their trees; hardwired, context, commands, SCADA alarms, PLC alarms; scenario ids/letters; hidden faults; pages, Node-RED, MQTT Explorer seed and docs only name existing paths/topics; wiki links | 1 s |
 | `test_behaviour` | `Sim`: steady state 30 min (no alarms, at setpoint, out of the rough zone), ranges, typical values, repeatability, stop/start, ESD + reset, minimum flow, plant controller sweep, LOCAL mode, refusals, hardwired loss, waveform shape, **one signature per scenario** (`SIGNATURES`; a new scenario fails `test_every_scenario_has_a_signature`), repair | ~140 s |
-| `test_modelling_demo` | the hand-made example model passes `modelling-demo/model/check_model.py` against the library; the checker rejects an invented quote and a dangling link; format document and checker name the same vocabulary | 1 s |
+| `test_modelling_demo` | the hand-made example model passes `modelling-demo/model/check_model.py` against the library; the checker rejects an invented quote (also in a PDF), a PDF it cannot read and a dangling link; `read_pdf.py` reads every library PDF (pages, known lines, table rows); format document and checker name the same vocabulary | 1 s |
 | `test_e2e` | mosquitto + all five services as processes: every inventory topic on the broker with the right payload keys and units, nothing extra, waveforms, hardwired, HTTP routes, SCADA command round trip, bare-value MQTT command, viewer, instructor + a hidden scenario, killing the CH PLCs (last will, hardwired fault, no trip) | ~20 s |
 
 **Workflow per change:** run the tests before every commit (CI runs them on every PR:

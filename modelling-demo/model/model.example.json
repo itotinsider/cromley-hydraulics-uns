@@ -41,6 +41,12 @@
       "role": "master"
     },
     {
+      "id": "p-and-ids",
+      "path": "library/drwpa/drawings/DRWPA-DWG-PID-0200_Copper-Canyon-Dam_P-and-IDs_RevD.pdf",
+      "title": "DRWPA-DWG-PID-0200 Copper Canyon Dam piping and instrumentation diagrams, Rev D",
+      "role": "master"
+    },
+    {
       "id": "pm-plan",
       "path": "library/drwpa/records/pm-plan.csv",
       "title": "Preventive and condition-based maintenance plan",
@@ -261,15 +267,19 @@
       "review": "proposed"
     },
     {
-      "id": "CCD-U1-BRG-TGB/TE-PAD1-A",
+      "id": "U1-TE-341A",
       "type": "Sensor",
       "name": "TGB pad 1 Pt100, element A",
       "properties": {
         "measurand": "temperature",
         "element": "Pt100"
       },
-      "minted_id": true,
       "evidence": [
+        {
+          "source": "p-and-ids",
+          "where": "sheet PID-07 (1 of 2), row Ux-TI-304, columns Source and Topic",
+          "quote": "Pt100 TE-341A (pad 1, element A) Powerhouse/Unit<x>/TurbineGuideBearingTemp"
+        },
         {
           "source": "om-manual",
           "where": "section 4.4",
@@ -279,15 +289,19 @@
       "review": "proposed"
     },
     {
-      "id": "CCD-U1-BRG-TGB/TE-PAD1-B",
+      "id": "U1-TE-341B",
       "type": "Sensor",
       "name": "TGB pad 1 Pt100, element B",
       "properties": {
         "measurand": "temperature",
         "element": "Pt100"
       },
-      "minted_id": true,
       "evidence": [
+        {
+          "source": "p-and-ids",
+          "where": "sheet PID-07 (2 of 2), row Ux-TE-341B",
+          "quote": "Ux-TE-341B PID-03 TGB pad 1, element B Bearings/TGB/PadTemp01"
+        },
         {
           "source": "om-manual",
           "where": "section 4.4",
@@ -460,7 +474,7 @@
     },
     {
       "type": "measures",
-      "from": "CCD-U1-BRG-TGB/TE-PAD1-A",
+      "from": "U1-TE-341A",
       "to": "CCD-U1-BRG-TGB",
       "basis": "stated",
       "evidence": [
@@ -479,7 +493,7 @@
     },
     {
       "type": "measures",
-      "from": "CCD-U1-BRG-TGB/TE-PAD1-B",
+      "from": "U1-TE-341B",
       "to": "CCD-U1-BRG-TGB",
       "basis": "stated",
       "evidence": [
@@ -596,11 +610,15 @@
     },
     {
       "type": "published_as",
-      "from": "CCD-U1-BRG-TGB/TE-PAD1-A",
+      "from": "U1-TE-341A",
       "to": "v1.0/DRWPA/CopperCanyon/Powerhouse/Unit1/TurbineGuideBearingTemp",
-      "basis": "derived",
-      "reasoning": "The DRWPA tree has one TGB temperature, and the owner only reads pad 1 element A, so this topic should carry that element.",
+      "basis": "stated",
       "evidence": [
+        {
+          "source": "p-and-ids",
+          "where": "sheet PID-07 (1 of 2), row Ux-TI-304, columns Source and Topic",
+          "quote": "Pt100 TE-341A (pad 1, element A) Powerhouse/Unit<x>/TurbineGuideBearingTemp"
+        },
         {
           "source": "fmeca",
           "where": "id=FM-01, column detection",
@@ -616,11 +634,15 @@
     },
     {
       "type": "published_as",
-      "from": "CCD-U1-BRG-TGB/TE-PAD1-B",
+      "from": "U1-TE-341B",
       "to": "v1.0/CH/Fleet/DRWPA/CopperCanyon/CH-FR-1987-0042/Bearings/TGB/PadTemp01",
-      "basis": "derived",
-      "reasoning": "The CH PLC reads element B of pad 1 and publishes pad temperatures by number, so PadTemp01 should be this element.",
+      "basis": "stated",
       "evidence": [
+        {
+          "source": "p-and-ids",
+          "where": "sheet PID-07 (2 of 2), row Ux-TE-341B",
+          "quote": "Ux-TE-341B PID-03 TGB pad 1, element B Bearings/TGB/PadTemp01"
+        },
         {
           "source": "om-manual",
           "where": "section 4.4",
@@ -636,7 +658,7 @@
     },
     {
       "type": "read_by",
-      "from": "CCD-U1-BRG-TGB/TE-PAD1-A",
+      "from": "U1-TE-341A",
       "to": "CCD-CTL",
       "basis": "derived",
       "reasoning": "The asset register has no separate location for the Unit 1 controller; CCD-CTL holds the unit controllers.",
@@ -656,7 +678,7 @@
     },
     {
       "type": "read_by",
-      "from": "CCD-U1-BRG-TGB/TE-PAD1-B",
+      "from": "U1-TE-341B",
       "to": "CCD-U1-MON-PLC",
       "basis": "stated",
       "evidence": [
@@ -675,7 +697,7 @@
     },
     {
       "type": "wired_via",
-      "from": "CCD-U1-BRG-TGB/TE-PAD1-B",
+      "from": "U1-TE-341B",
       "to": "CCD-U1-MON-JB04",
       "basis": "stated",
       "evidence": [
@@ -740,17 +762,16 @@
     {
       "id": "Q-003",
       "about": [
-        "CCD-U1-BRG-TGB/TE-PAD1-A",
-        "CCD-U1-BRG-TGB/TE-PAD1-B"
+        "U1-TE-341B"
       ],
-      "question": "Do the bearing RTDs have instrument tag numbers?",
-      "why": "The manual and the schematics describe the RTDs by pad and element only, so the model had to mint their ids. An instrument index would replace them.",
-      "ask": "Instrumentation engineer",
+      "question": "May the model use the CH monitoring PLC instrument tags from the P&IDs (U1-TE-341B) as sensor ids?",
+      "why": "The P&IDs say these tags exist on the drawing only; the CH PLC publishes by topic. If nobody else uses them, the topic or the functional location may be the better identifier.",
+      "ask": "Instrumentation engineer, with CH field service",
       "evidence": [
         {
-          "source": "schematics",
-          "where": "sheet 1",
-          "quote": "TE TGB pads 1-4 (pad 1 dual A/B)"
+          "source": "p-and-ids",
+          "where": "sheet PID-00, Tag numbering",
+          "quote": "CH monitoring PLC instruments (teal) are numbered on this drawing for reference only"
         }
       ]
     }

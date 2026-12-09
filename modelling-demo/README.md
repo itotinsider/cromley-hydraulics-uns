@@ -10,9 +10,10 @@ what cannot be traced back. It uses the same document library as the RCA demo
 
 | Path | For | Give it to the agent? |
 | --- | --- | --- |
-| `bot/CLAUDE.md` | The agent's ground rules: it drafts, a person decides; this folder only; a citation for every entry; flag, don't guess | **Yes**, as the workspace's `CLAUDE.md` |
+| `bot/CLAUDE.md` | The agent's ground rules: it drafts, a person decides; this folder only; a citation for every entry; flag, don't guess; how to read PDFs and the P&IDs | **Yes**, as the workspace's `CLAUDE.md` |
 | `model/MODEL-FORMAT.md` | The format of `model.json` (`plant-model/0.1`): nodes, relationships, sources, open questions, the closed vocabulary | **Yes** |
 | `model/check_model.py` | The checker: structure, links, citations, sort order and every quote against its source (standard library only) | **Yes** |
+| `model/read_pdf.py` | Prints the text of a library PDF page by page (manuals, schematics, P&IDs, RCA reports). The agent quotes from it and the checker reads PDFs through it (standard library only) | **Yes** |
 | `model/model.example.json` | A hand-made example: the Unit 1 turbine guide bearing and what touches it. Not agent output | **No**: the agent would copy it |
 | `model/model.json` | The model itself, once a draft has been reviewed and merged. Not there yet | Yes, to continue from |
 | `workspace.sh` | Builds an isolated workspace outside the repo and prints how to start | No |
@@ -30,6 +31,7 @@ Check a model against the library, from the repo root:
 
 ```bash
 python3 modelling-demo/model/check_model.py modelling-demo/model/model.example.json --library rca-demo
+python3 modelling-demo/model/read_pdf.py rca-demo/library/drwpa/drawings/*.pdf --page 4   # the text of one P&ID sheet
 ```
 
 The wiki page [Modelling with Claude](https://github.com/itotinsider/cromley-hydraulics-uns/wiki/Modelling-with-Claude)

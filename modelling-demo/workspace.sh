@@ -5,7 +5,7 @@
 #
 # The workspace lives outside the repo (Claude Code would otherwise load the repo's CLAUDE.md,
 # which names the scenarios). It holds only library/, inventory/topics.csv, the agent's CLAUDE.md
-# and model/ (format, checker, and the model from Git when there is one): never the hand-made
+# and model/ (format, checker, PDF reader, and the model from Git when there is one): never the hand-made
 # example, the RCA answer key or the simulators.
 set -euo pipefail
 
@@ -17,7 +17,7 @@ mkdir -p "$WS/work" "$WS/model" "$WS/inventory" "$WS/.claude"
 cp -R "$REPO/rca-demo/library" "$WS/library"
 cp "$REPO/inventory/topics.csv" "$WS/inventory/topics.csv"
 cp "$DEMO/bot/CLAUDE.md" "$WS/CLAUDE.md"
-cp "$DEMO/model/MODEL-FORMAT.md" "$DEMO/model/check_model.py" "$WS/model/"
+cp "$DEMO/model/MODEL-FORMAT.md" "$DEMO/model/check_model.py" "$DEMO/model/read_pdf.py" "$WS/model/"
 if [ -f "$DEMO/model/model.json" ]; then cp "$DEMO/model/model.json" "$WS/model/model.json"; fi
 # deny rules apply in a new (untrusted) folder; allow rules would not, so the chat asks
 cat > "$WS/.claude/settings.json" <<EOF
@@ -34,8 +34,8 @@ Workspace: $WS
   cd "$WS" && claude
 
 A first prompt:
-  Read library/drwpa/records/asset-register.csv and the unit schematics. List the equipment
-  hierarchy of Unit 1 and what you think is missing.
+  Read library/drwpa/records/asset-register.csv, the unit schematics and the P&IDs. List the
+  equipment hierarchy of Unit 1 and what you think is missing.
 
 Then the model:
   Draft the plant model for Unit 1.
