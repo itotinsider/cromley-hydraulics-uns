@@ -80,7 +80,13 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 
 ## In progress
 
-(nothing yet)
+### `modelling-viewer` — A page to browse the plant model
+- **Status:** 🚧 In progress · **Owner:** Claude (for Willem) · **Branch:** `modelling-viewer` · **PR:** —
+- **Goal:** a reviewer can browse a drafted model in the browser instead of reading JSON: the equipment tree, what an item is linked to, the dependency chains, the evidence and the open questions.
+- **Touches:** `modelling-demo/model/view_model.py` and `viewer.html` (new), `.gitignore`, the modelling README, the wiki page, `tests/test_modelling_demo.py`. No interface change.
+- **Reserves:** —
+- **Done when:** `view_model.py` writes a self-contained page for `model.json` and for the example; derived links are told apart; tests green.
+- **Notes:** 2026-12-09 Claude: read-only. Setting the review status from the page needs a way to write the file back.
 
 ## Planned
 

@@ -16,6 +16,7 @@ what cannot be traced back. It uses the same document library as the RCA demo
 | `model/read_pdf.py` | Prints the text of a library PDF page by page (manuals, schematics, P&IDs, RCA reports). The agent quotes from it and the checker reads PDFs through it (standard library only) | **Yes** |
 | `model/model.example.json` | A hand-made example: the Unit 1 turbine guide bearing and what touches it. Not agent output | **No**: the agent would copy it |
 | `model/model.json` | The model itself: output you generate by running the agent, and then review. Git ignores it | Yes, to continue from |
+| `model/view_model.py`, `model/viewer.html` | The viewer: makes `model.html` from a model, one page to browse it (equipment tree, links, dependencies, evidence, open questions). Read-only, Git ignores the page | No |
 | `workspace.sh` | Builds an isolated workspace outside the repo and prints how to start | No |
 
 `bot/CLAUDE.md` sits in `bot/` and not at the top of this folder, so that Claude Code does not
@@ -32,6 +33,13 @@ Check a model against the library, from the repo root:
 ```bash
 python3 modelling-demo/model/check_model.py modelling-demo/model/model.example.json --library rca-demo
 python3 modelling-demo/model/read_pdf.py rca-demo/library/drwpa/drawings/*.pdf --page 4   # the text of one P&ID sheet
+```
+
+Browse a model in the browser (writes `model.html` next to the model and prints its address):
+
+```bash
+python3 modelling-demo/model/view_model.py                      # your model.json
+python3 modelling-demo/model/view_model.py model.example.json   # the hand-made example
 ```
 
 The wiki page [Modelling with Claude](https://github.com/itotinsider/cromley-hydraulics-uns/wiki/Modelling-with-Claude)

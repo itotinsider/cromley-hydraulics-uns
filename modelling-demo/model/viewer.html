@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plant model viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Template: view_model.py puts a model in place of the MODEL placeholder and writes model.html.
+     Self-contained: no build, no CDN, opens from disk. Read-only. -->
+<style>
+:root {
+  --bg: #f3f4f1; --panel: #ffffff; --line: #d9dcd5; --ink: #1d2523; --soft: #5d6965; --faint: #8b9591;
+  --sel: #0b5f6b; --selbg: #e2f0f1;
+  --FunctionalLocation: #3d6a8f; --EquipmentClass: #7a7f87; --Sensor: #1f8a70; --Signal: #7a5ea8;
+  --FailureMode: #b5482f; --MaintenanceTask: #9a7412;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 13px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg);
+       display: grid; grid-template-rows: auto 1fr; }
+header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+header h1 { font-size: 15px; margin: 0; font-weight: 650; }
+header .scope { color: var(--soft); flex: 1 1 300px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs { display: flex; gap: 2px; }
+.tabs button { border: 1px solid var(--line); background: var(--bg); padding: 5px 11px; font: inherit; cursor: pointer; color: var(--soft); }
+.tabs button:first-child { border-radius: 5px 0 0 5px; } .tabs button:last-child { border-radius: 0 5px 5px 0; }
+.tabs button.on { background: var(--sel); border-color: var(--sel); color: #fff; }
+main { display: grid; grid-template-columns: 270px minmax(0, 1fr) 340px; min-height: 0; }
+aside, section { min-height: 0; overflow: auto; }
+#left { background: var(--panel); border-right: 1px solid var(--line); padding: 10px 0; }
+#right { background: var(--panel); border-left: 1px solid var(--line); padding: 14px 16px 40px; }
+#search { width: calc(100% - 20px); margin: 0 10px 8px; padding: 6px 8px; font: inherit; border: 1px solid var(--line); border-radius: 5px; }
+.grp > .gh { padding: 5px 10px; font-weight: 600; cursor: pointer; display: flex; gap: 6px; align-items: center; user-select: none; }
+.grp > .gh .n { color: var(--faint); font-weight: 400; margin-left: auto; }
+.grp > .gh::before { content: "▸"; color: var(--faint); width: 10px; } .grp.open > .gh::before { content: "▾"; }
+.grp > .gb { display: none; } .grp.open > .gb { display: block; }
+.item { padding: 2px 10px 2px 26px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item:hover { background: var(--bg); } .item.sel { background: var(--selbg); box-shadow: inset 3px 0 var(--sel); }
+.item small { color: var(--faint); margin-left: 6px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
+#centre { position: relative; }
+#bar { position: sticky; top: 0; z-index: 2; background: rgba(243,244,241,.94); border-bottom: 1px solid var(--line); padding: 7px 12px;
+       display: flex; gap: 12px; flex-wrap: wrap; align-items: center; color: var(--soft); }
+#bar label { cursor: pointer; white-space: nowrap; } #bar input { vertical-align: -2px; margin-right: 3px; }
+#bar .sep { width: 1px; height: 16px; background: var(--line); }
+#canvas { padding: 12px; }
+svg { display: block; }
+svg text { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--ink); }
+svg .sub { fill: var(--soft); font-size: 11px; }
+svg .elab { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; pointer-events: none; }
+svg .glabel { fill: var(--soft); font-size: 11px; font-weight: 600; letter-spacing: .03em; }
+svg .box { fill: #fff; stroke: var(--line); cursor: pointer; }
+svg .node:hover .box { stroke: var(--sel); }
+svg .node.centre .box { stroke: var(--sel); stroke-width: 2; fill: var(--selbg); }
+svg .edge { fill: none; stroke: #a9b1ad; stroke-width: 1.3; cursor: pointer; }
+svg .edge.derived { stroke-dasharray: 5 4; }
+svg .edge:hover, svg .edge.on { stroke: var(--sel); stroke-width: 2.2; }
+svg .hit { fill: none; stroke: transparent; stroke-width: 10; cursor: pointer; }
+svg .more { fill: var(--sel); cursor: pointer; font-size: 11px; }
+.empty { color: var(--soft); padding: 30px; max-width: 520px; }
+#right h2 { font-size: 15px; margin: 2px 0 2px; word-break: break-word; }
+#right h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--soft); margin: 18px 0 6px; }
+.id { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--soft); word-break: break-all; }
+.badge { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 11px; border: 1px solid var(--line); color: var(--soft); margin-right: 4px; }
+.badge.type { color: #fff; border-color: transparent; }
+.badge.derived { border-style: dashed; border-color: #8b9591; color: var(--ink); }
+.badge.accepted { background: #dcefe2; border-color: #9cc7ab; color: #1e5a35; } .badge.rejected { background: #f6dcd6; border-color: #dca595; color: #8a2c17; }
+table.props { border-collapse: collapse; width: 100%; } table.props td { padding: 2px 0; vertical-align: top; }
+table.props td:first-child { color: var(--soft); padding-right: 10px; white-space: nowrap; }
+.ev { border-left: 3px solid var(--line); padding: 2px 0 2px 9px; margin: 0 0 8px; }
+.ev q { font-style: italic; } .ev .src { color: var(--soft); font-size: 12px; }
+.reason { background: #fbf6e6; border: 1px dashed #d8c890; border-radius: 4px; padding: 6px 8px; margin: 6px 0; }
+.rel { padding: 2px 0; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rel:hover { color: var(--sel); }
+.rel .rt { color: var(--soft); } .rel.derived .rt { text-decoration: underline dashed; }
+.q { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 10px 12px; margin: 0 0 10px; max-width: 900px; }
+.q b { display: block; margin-bottom: 4px; } .q .why { color: var(--soft); margin: 4px 0; }
+.q .about span { cursor: pointer; color: var(--sel); margin-right: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+a.back { color: var(--sel); cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Plant model</h1>
+  <div class="scope" id="scope"></div>
+  <div class="tabs" id="tabs">
+    <button data-tab="near">Neighbourhood</button><button data-tab="dep">Dependencies</button><button data-tab="questions">Open questions</button>
+  </div>
+</header>
+<main>
+  <aside id="left"><input id="search" type="search" placeholder="Search id, tag, name, topic…" autocomplete="off"><div id="nav"></div></aside>
+  <section id="centre"><div id="bar"></div><div id="canvas"></div></section>
+  <aside id="right"></aside>
+</main>
+<script>
+const MODEL = "__MODEL__";
+</script>
+<script>
+"use strict";
+const TYPES = ["FunctionalLocation", "EquipmentClass", "Sensor", "Signal", "FailureMode", "MaintenanceTask"];
+const TYPE_LABEL = { FunctionalLocation: "Functional locations", EquipmentClass: "Equipment classes", Sensor: "Sensors",
+                     Signal: "Signals", FailureMode: "Failure modes", MaintenanceTask: "Maintenance tasks" };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const colour = t => `var(--${TYPES.includes(t) ? t : "EquipmentClass"})`;
+
+const ok = MODEL && typeof MODEL === "object" && Array.isArray(MODEL.nodes);
+const M = ok ? MODEL : { meta: {}, sources: [], nodes: [], relationships: [], open_questions: [] };
+const N = new Map(M.nodes.map(n => [n.id, n]));
+const SRC = new Map((M.sources || []).map(s => [s.id, s]));
+const RELS = (M.relationships || []).filter(r => N.has(r.from) && N.has(r.to));
+RELS.forEach((r, i) => { r._i = i; });
+const REL_TYPES = [...new Set(RELS.map(r => r.type))].sort();
+const OUT = new Map(), IN = new Map();
+for (const r of RELS) {
+  (OUT.get(r.from) || OUT.set(r.from, []).get(r.from)).push(r);
+  (IN.get(r.to) || IN.set(r.to, []).get(r.to)).push(r);
+}
+const QUESTIONS = M.open_questions || [];
+const QABOUT = new Map();
+for (const q of QUESTIONS) for (const a of q.about || []) (QABOUT.get(a) || QABOUT.set(a, []).get(a)).push(q);
+
+const state = { tab: "near", id: null, rel: null, hidden: new Set(), derivedOnly: false, expanded: new Set(), search: "" };
+
+/* ---------- labels ---------- */
+function shortId(id) {
+  if (id.startsWith("v1.0/")) {
+    const p = id.split("/");
+    return (p[1] === "CH" ? "CH …/" : "…/") + p.slice(p[1] === "CH" ? 6 : 4).join("/");
+  }
+  return id;
+}
+function cut(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+
+/* ---------- left: navigation ---------- */
+function children(id) {
+  return (IN.get(id) || []).filter(r => r.type === "part_of").map(r => N.get(r.from)).sort((a, b) => a.id.localeCompare(b.id));
+}
+function navTree(n, depth) {
+  const kids = children(n.id);
+  let h = `<div class="item${n.id === state.id ? " sel" : ""}" data-id="${esc(n.id)}" style="padding-left:${12 + depth * 14}px" title="${esc(n.name)}">` +
+          `<span class="dot" style="background:${colour(n.type)}"></span>${esc(n.id)}<small>${esc(n.name)}</small></div>`;
+  for (const k of kids) h += navTree(k, depth + 1);
+  return h;
+}
+function navItem(n) {
+  return `<div class="item${n.id === state.id ? " sel" : ""}" data-id="${esc(n.id)}" title="${esc(n.id)}">` +
+         `<span class="dot" style="background:${colour(n.type)}"></span>${esc(shortId(n.id))}<small>${esc(n.name)}</small></div>`;
+}
+const openGroups = new Set(["tree"]);
+function renderNav() {
+  const q = state.search.trim().toLowerCase();
+  let h = "";
+  if (q) {
+    const words = q.split(/\s+/);
+    const hits = M.nodes.filter(n => { const t = (n.id + " " + n.name + " " + n.type).toLowerCase(); return words.every(w => t.includes(w)); });
+    h = `<div class="grp open"><div class="gh">Found<span class="n">${hits.length}</span></div><div class="gb">` +
+        hits.slice(0, 300).map(navItem).join("") + (hits.length > 300 ? `<div class="item">… ${hits.length - 300} more</div>` : "") + `</div></div>`;
+  } else {
+    const locs = M.nodes.filter(n => n.type === "FunctionalLocation");
+    const roots = locs.filter(n => !(OUT.get(n.id) || []).some(r => r.type === "part_of")).sort((a, b) => a.id.localeCompare(b.id));
+    h += `<div class="grp${openGroups.has("tree") ? " open" : ""}" data-g="tree"><div class="gh">Equipment tree<span class="n">${locs.length}</span></div>` +
+         `<div class="gb">${roots.map(r => navTree(r, 0)).join("")}</div></div>`;
+    for (const t of TYPES.filter(t => t !== "FunctionalLocation").concat([...new Set(M.nodes.map(n => n.type))].filter(t => !TYPES.includes(t)))) {
+      const list = M.nodes.filter(n => n.type === t);
+      if (!list.length) continue;
+      h += `<div class="grp${openGroups.has(t) ? " open" : ""}" data-g="${esc(t)}"><div class="gh"><span class="dot" style="background:${colour(t)}"></span>` +
+           `${esc(TYPE_LABEL[t] || t)}<span class="n">${list.length}</span></div><div class="gb">${openGroups.has(t) ? list.map(navItem).join("") : ""}</div></div>`;
+    }
+  }
+  $("nav").innerHTML = h;
+}
+$("nav").addEventListener("click", e => {
+  const it = e.target.closest(".item[data-id]");
+  if (it) return select(it.dataset.id);
+  const gh = e.target.closest(".gh");
+  if (gh && gh.parentNode.dataset.g) {
+    const g = gh.parentNode.dataset.g;
+    openGroups.has(g) ? openGroups.delete(g) : openGroups.add(g);
+    renderNav();
+  }
+});
+$("search").addEventListener("input", e => { state.search = e.target.value; renderNav(); });
+
+/* ---------- centre: drawing helpers ---------- */
+const BW = 230, BH = 38, VGAP = 8;
+function nodeBox(n, x, y, cls) {
+  return `<g class="node ${cls || ""}" data-id="${esc(n.id)}" transform="translate(${x},${y})"><title>${esc(n.id)}\n${esc(n.name)}</title>` +
+         `<rect class="box" width="${BW}" height="${BH}" rx="5"/><rect width="5" height="${BH}" rx="2" fill="${colour(n.type)}"/>` +
+         `<text x="13" y="15">${esc(cut(shortId(n.id), 33))}</text><text class="sub" x="13" y="30">${esc(cut(n.name, 37))}</text></g>`;
+}
+function edgePath(r, x1, y1, x2, y2, label) {
+  const mx = (x1 + x2) / 2, d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+  const on = state.rel === r._i ? " on" : "";
+  return `<g data-rel="${r._i}"><title>${esc(r.from)} ${esc(r.type)} ${esc(r.to)}${r.basis === "derived" ? " (derived)" : ""}</title>` +
+         `<path class="edge${r.basis === "derived" ? " derived" : ""}${on}" d="${d}" marker-end="url(#arr)"/><path class="hit" d="${d}"/></g>` + (label || "");
+}
+const DEFS = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">` +
+             `<path d="M0,1 L9,5 L0,9 z" fill="#8b9591"/></marker></defs>`;
+function visible(r) { return !state.hidden.has(r.type) && (!state.derivedOnly || r.basis === "derived"); }
+
+/* ---------- centre: neighbourhood (one step, incoming left, outgoing right, grouped by relationship) ---------- */
+function column(rels, side) {
+  const groups = new Map();
+  for (const r of rels) (groups.get(r.type) || groups.set(r.type, []).get(r.type)).push(r);
+  const rows = [];                         // {kind: label|node|more, ...}
+  for (const [type, list] of [...groups].sort((a, b) => a[0].localeCompare(b[0]))) {
+    list.sort((a, b) => (side === "in" ? a.from : a.to).localeCompare(side === "in" ? b.from : b.to));
+    const key = side + ":" + type, all = state.expanded.has(key), LIMIT = 12;
+    rows.push({ kind: "label", text: `${type.replace(/_/g, " ")} (${list.length})` });
+    for (const r of all ? list : list.slice(0, LIMIT)) rows.push({ kind: "node", r });
+    if (list.length > LIMIT) rows.push({ kind: "more", key, text: all ? "show fewer" : `show all ${list.length}` });
+  }
+  return rows;
+}
+function colHeight(rows) { return rows.reduce((h, r) => h + (r.kind === "node" ? BH + VGAP : r.kind === "label" ? 26 : 20), 0); }
+function renderNear() {
+  const n = N.get(state.id);
+  if (!n) return `<div class="empty">Pick something on the left: a functional location in the equipment tree, a sensor, a failure mode. ` +
+                 `The picture shows what it is linked to, one step away. Click a box to move there, click a line to read why the link exists.</div>`;
+  const ins = column((IN.get(n.id) || []).filter(visible), "in"), outs = column((OUT.get(n.id) || []).filter(visible), "out");
+  const GAP = 100, X0 = 10, XC = X0 + BW + GAP, X2 = XC + BW + GAP, W = X2 + BW + 10;
+  const H = Math.max(colHeight(ins), colHeight(outs), BH) + 50, cy = Math.max(40, Math.min(H / 2 - BH / 2, 260));
+  let s = DEFS, edges = "";
+  s += `<text class="glabel" x="${X0}" y="16">POINTS TO THIS</text><text class="glabel" x="${X2}" y="16">THIS POINTS TO</text>`;
+  const draw = (rows, x, side) => {
+    let y = 30;
+    for (const row of rows) {
+      if (row.kind === "label") { s += `<text class="glabel" x="${x}" y="${y + 16}">${esc(row.text.toUpperCase())}</text>`; y += 26; }
+      else if (row.kind === "more") { s += `<text class="more" data-more="${esc(row.key)}" x="${x + 13}" y="${y + 10}">${esc(row.text)}</text>`; y += 20; }
+      else {
+        const other = N.get(side === "in" ? row.r.from : row.r.to);
+        s += nodeBox(other, x, y);
+        edges += side === "in" ? edgePath(row.r, x + BW, y + BH / 2, XC - 2, cy + BH / 2)
+                               : edgePath(row.r, XC + BW, cy + BH / 2, x - 2, y + BH / 2);
+        y += BH + VGAP;
+      }
+    }
+  };
+  draw(ins, X0, "in"); draw(outs, X2, "out");
+  s += nodeBox(n, XC, cy, "centre");
+  if (!ins.length && !outs.length) s += `<text class="sub" x="${XC}" y="${cy + BH + 20}">No links with the current filters.</text>`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${edges}${s}</svg>`;
+}
+
+/* ---------- centre: dependencies (depends_on, all the way) ---------- */
+const DEP = RELS.filter(r => r.type === "depends_on");
+function closure(start, map, pick) {
+  const seen = new Set([start]), todo = [start];
+  while (todo.length) for (const r of map.get(todo.pop()) || []) if (r.type === "depends_on" && !seen.has(pick(r))) { seen.add(pick(r)); todo.push(pick(r)); }
+  return seen;
+}
+function renderDep() {
+  let set, note;
+  const n = N.get(state.id);
+  const involved = new Set(DEP.flatMap(r => [r.from, r.to]));
+  if (n && involved.has(n.id)) {
+    const up = closure(n.id, OUT, r => r.to), down = closure(n.id, IN, r => r.from);
+    set = new Set([...up, ...down]);
+    note = `<b>${esc(n.id)}</b> depends on ${up.size - 1}, and ${down.size - 1} depend on it. <a class="back" data-all="1">Show all dependencies</a>`;
+  } else {
+    set = involved;
+    note = n ? `<b>${esc(n.id)}</b> has no <i>depends on</i> link. Showing all ${DEP.length} dependencies of the model.` : `All ${DEP.length} dependencies of the model. Pick an item to see only its chain.`;
+  }
+  if (!DEP.length) return `<div class="empty">This model has no <i>depends on</i> relationships.</div>`;
+  const edges = DEP.filter(r => set.has(r.from) && set.has(r.to));
+  // level 0 = depends on nothing; a dependent sits one column left of the deepest thing it needs
+  const level = new Map(), busy = new Set();
+  const lv = id => {
+    if (level.has(id)) return level.get(id);
+    if (busy.has(id)) return 0;                                   // a cycle: stop here
+    busy.add(id);
+    const l = Math.max(-1, ...edges.filter(r => r.from === id).map(r => lv(r.to))) + 1;
+    busy.delete(id); level.set(id, l); return l;
+  };
+  [...set].forEach(lv);
+  const maxL = Math.max(...level.values()), cols = Array.from({ length: maxL + 1 }, () => []);
+  [...set].sort().forEach(id => cols[maxL - level.get(id)].push(id));
+  const GAP = 120, pos = new Map(), tall = Math.max(...cols.map(c => c.length));
+  const H = tall * (BH + 14) + 60, W = cols.length * (BW + GAP) - GAP + 20;
+  cols.forEach((c, i) => c.forEach((id, j) => pos.set(id, { x: 10 + i * (BW + GAP), y: 40 + j * (BH + 14) + (tall - c.length) * (BH + 14) / 2 })));
+  let s = DEFS + `<text class="glabel" x="10" y="16">NEEDS →</text><text class="glabel" x="${W - 10}" y="16" text-anchor="end">→ IS NEEDED</text>`, e = "", labs = "";
+  for (const r of edges) {
+    const a = pos.get(r.from), b = pos.get(r.to), kind = r.properties && r.properties.kind;
+    // the label sits on the line, in the gap right of the box it starts from (also when the line skips a column)
+    const x1 = a.x + BW, x2 = b.x - 2, mx = (x1 + x2) / 2, lx = x1 + GAP / 2;
+    let ly = a.y;
+    for (let t = 0; t <= 1; t += 0.01) {
+      const u = 1 - t, x = u * u * u * x1 + 3 * u * u * t * mx + 3 * u * t * t * mx + t * t * t * x2;
+      if (x >= lx) { ly = u * u * u * a.y + 3 * u * u * t * a.y + 3 * u * t * t * b.y + t * t * t * b.y; break; }
+    }
+    const lab = kind ? `<text class="sub elab" text-anchor="middle" x="${lx}" y="${ly + BH / 2 + 4}">${esc(kind)}</text>` : "";
+    e += edgePath(r, a.x + BW, a.y + BH / 2, b.x - 2, b.y + BH / 2); labs += lab;
+  }
+  for (const id of set) { const p = pos.get(id); s += nodeBox(N.get(id), p.x, p.y, id === state.id ? "centre" : ""); }
+  return `<p style="margin:0 0 10px;color:var(--soft)">${note}</p><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${e}${labs}${s}</svg>`;
+}
+
+/* ---------- centre: open questions ---------- */
+function renderQuestions() {
+  if (!QUESTIONS.length) return `<div class="empty">The model has no open questions.</div>`;
+  return QUESTIONS.map(q => `<div class="q"><b>${esc(q.id)} · ${esc(q.question)}</b><div class="why">${esc(q.why || "")}</div>` +
+    (q.ask ? `<div>Ask: ${esc(q.ask)}</div>` : "") +
+    `<div class="about">${(q.about || []).map(a => N.has(a) ? `<span data-id="${esc(a)}">${esc(shortId(a))}</span>` : esc(a) + " ").join("")}</div>` +
+    (q.evidence || []).map(evidence).join("") + `</div>`).join("");
+}
+
+/* ---------- right: details ---------- */
+function evidence(e) {
+  const s = SRC.get(e.source);
+  return `<div class="ev"><q>${esc(e.quote)}</q><div class="src">${esc(s ? s.title : e.source)}${e.where ? " · " + esc(e.where) : ""}</div></div>`;
+}
+function reviewBadge(x) { return `<span class="badge ${esc(x.review || "")}">${esc(x.review || "no review status")}</span>`; }
+function props(p) {
+  const rows = Object.entries(p || {});
+  return rows.length ? `<table class="props">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</td></tr>`).join("")}</table>` : "";
+}
+function relLine(r, otherId, arrow) {
+  const o = N.get(otherId);
+  return `<div class="rel${r.basis === "derived" ? " derived" : ""}" data-rel="${r._i}" title="${esc(otherId)} · ${esc(o.name)}">` +
+         `<span class="rt">${arrow} ${esc(r.type.replace(/_/g, " "))}</span> <span class="dot" style="background:${colour(o.type)}"></span>${esc(shortId(otherId))}</div>`;
+}
+function renderRight() {
+  const r = state.rel != null ? RELS[state.rel] : null, n = N.get(state.id);
+  let h = "";
+  if (r) {
+    h = `<a class="back" data-clear="1">← back to ${esc(n ? shortId(n.id) : "the model")}</a>` +
+        `<h2>${esc(r.type.replace(/_/g, " "))}</h2><div><span class="badge ${r.basis === "derived" ? "derived" : ""}">${esc(r.basis || "")}</span>${reviewBadge(r)}</div>` +
+        `<h3>From</h3><div class="rel" data-id="${esc(r.from)}"><span class="dot" style="background:${colour(N.get(r.from).type)}"></span>${esc(r.from)}</div>` +
+        `<h3>To</h3><div class="rel" data-id="${esc(r.to)}"><span class="dot" style="background:${colour(N.get(r.to).type)}"></span>${esc(r.to)}</div>` +
+        (r.reasoning ? `<h3>Reasoning (derived)</h3><div class="reason">${esc(r.reasoning)}</div>` : "") +
+        (r.properties ? `<h3>Properties</h3>${props(r.properties)}` : "") +
+        `<h3>Evidence</h3>${(r.evidence || []).map(evidence).join("") || "none"}`;
+  } else if (n) {
+    const out = OUT.get(n.id) || [], inn = IN.get(n.id) || [], qs = QABOUT.get(n.id) || [];
+    h = `<div><span class="badge type" style="background:${colour(n.type)}">${esc(n.type)}</span>${reviewBadge(n)}${n.minted_id ? `<span class="badge">minted id</span>` : ""}</div>` +
+        `<h2>${esc(n.name)}</h2><div class="id">${esc(n.id)}</div>` +
+        (n.properties && Object.keys(n.properties).length ? `<h3>Properties</h3>${props(n.properties)}` : "") +
+        `<h3>Evidence</h3>${(n.evidence || []).map(evidence).join("") || "none"}` +
+        (qs.length ? `<h3>Open questions (${qs.length})</h3>` + qs.map(q => `<div class="ev"><b>${esc(q.id)}</b> ${esc(q.question)}</div>`).join("") : "") +
+        (out.length ? `<h3>This points to (${out.length})</h3>` + out.map(x => relLine(x, x.to, "→")).join("") : "") +
+        (inn.length ? `<h3>Points to this (${inn.length})</h3>` + inn.map(x => relLine(x, x.from, "←")).join("") : "");
+  } else {
+    const count = t => M.nodes.filter(x => x.type === t).length, derived = RELS.filter(x => x.basis === "derived").length;
+    h = `<h2>${esc(M.meta.title || "Plant model")}</h2><div class="id">${esc(M.meta.format || "")} · ${esc(M.meta.status || "")}</div>` +
+        `<h3>Scope</h3><div>${esc(M.meta.scope || "")}</div><h3>Contents</h3><table class="props">` +
+        TYPES.filter(count).map(t => `<tr><td><span class="dot" style="background:${colour(t)}"></span>${esc(TYPE_LABEL[t])}</td><td>${count(t)}</td></tr>`).join("") +
+        `<tr><td>Relationships</td><td>${RELS.length} (${derived} derived)</td></tr><tr><td>Open questions</td><td>${QUESTIONS.length}</td></tr></table>` +
+        `<h3>Sources</h3>` + (M.sources || []).map(s => `<div class="ev">${esc(s.title)}<div class="src">${esc(s.role || "")} · ${esc(s.path)}</div></div>`).join("") +
+        `<h3>Reading the picture</h3><div>A solid line is a link a source states. A <b>dashed</b> line is one the agent derived: click it to read the reasoning. Read those first.</div>`;
+  }
+  $("right").innerHTML = h; $("right").scrollTop = 0;
+}
+
+/* ---------- wiring ---------- */
+function renderBar() {
+  if (state.tab !== "near") { $("bar").style.display = "none"; return; }
+  $("bar").style.display = "";
+  $("bar").innerHTML = `<span>Show:</span>` + REL_TYPES.map(t => `<label><input type="checkbox" data-t="${esc(t)}"${state.hidden.has(t) ? "" : " checked"}>${esc(t.replace(/_/g, " "))}</label>`).join("") +
+    `<span class="sep"></span><label><input type="checkbox" data-derived="1"${state.derivedOnly ? " checked" : ""}>derived only</label>`;
+}
+function render() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === state.tab));
+  renderBar();
+  $("canvas").innerHTML = !ok ? `<div class="empty">No model in this page. Make it with <code>python3 modelling-demo/model/view_model.py</code>.</div>`
+    : state.tab === "near" ? renderNear() : state.tab === "dep" ? renderDep() : renderQuestions();
+  renderRight(); renderNav();
+  const sel = document.querySelector("#nav .item.sel");
+  if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: "nearest" });
+}
+function writeHash() {
+  const h = "#" + state.tab + (state.id ? "/" + encodeURIComponent(state.id) : "");
+  if (location.hash !== h) history.replaceState(null, "", h);
+}
+function select(id, keepTab) {
+  if (!N.has(id)) return;
+  state.id = id; state.rel = null; state.expanded.clear();
+  if (state.tab === "questions" && !keepTab) state.tab = "near";
+  writeHash(); render(); $("centre").scrollTop = 0;
+}
+function readHash() {
+  const m = /^#(near|dep|questions)(?:\/(.*))?$/.exec(location.hash);
+  if (!m) return;
+  state.tab = m[1];
+  let id = null;
+  try { id = m[2] ? decodeURIComponent(m[2]) : null; } catch (e) { id = null; }
+  state.id = id && N.has(id) ? id : null; state.rel = null;
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.tab = b.dataset.tab; state.rel = null; writeHash(); render(); } });
+$("bar").addEventListener("change", e => {
+  if (e.target.dataset.t) { e.target.checked ? state.hidden.delete(e.target.dataset.t) : state.hidden.add(e.target.dataset.t); }
+  if (e.target.dataset.derived) state.derivedOnly = e.target.checked;
+  $("canvas").innerHTML = renderNear();
+});
+$("canvas").addEventListener("click", e => {
+  const more = e.target.closest("[data-more]"), rel = e.target.closest("[data-rel]"), node = e.target.closest("[data-id]"), all = e.target.closest("[data-all]");
+  if (more) { const k = more.dataset.more; state.expanded.has(k) ? state.expanded.delete(k) : state.expanded.add(k); $("canvas").innerHTML = renderNear(); }
+  else if (rel) { state.rel = +rel.dataset.rel; render(); }
+  else if (node) select(node.dataset.id);
+  else if (all) { state.id = null; state.rel = null; writeHash(); render(); }
+});
+$("right").addEventListener("click", e => {
+  const rel = e.target.closest("[data-rel]"), node = e.target.closest("[data-id]");
+  if (e.target.closest("[data-clear]")) { state.rel = null; render(); }
+  else if (rel) { state.rel = +rel.dataset.rel; render(); }
+  else if (node) select(node.dataset.id);
+});
+window.addEventListener("hashchange", () => { readHash(); render(); });
+
+$("title").textContent = M.meta.title || "Plant model";
+$("scope").textContent = `${M.nodes.length} nodes · ${RELS.length} relationships · ${QUESTIONS.length} open questions` + (M.meta.status ? ` · ${M.meta.status}` : "");
+$("scope").title = M.meta.scope || "";
+document.title = (M.meta.title || "Plant model") + " · viewer";
+readHash(); render();
+</script>
+</body>
+</html>
