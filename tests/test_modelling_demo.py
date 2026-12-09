@@ -4,6 +4,7 @@ import copy
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -126,6 +127,31 @@ def test_pdf_reader_text_is_what_the_documents_say():
     assert "Pt100 TE-341A (pad 1, element A) Powerhouse/Unit<x>/TurbineGuideBearingTemp" in flat(pid[7])
     assert "Ux-TE-341B PID-03 TGB pad 1, element B Bearings/TGB/PadTemp01" in flat(pid[8])
     assert "trip 90 °C, 5 s" in pid[3] and "River flow below minimum < 10 m³/s, 30 s" in flat(pid[6])
+
+
+def test_viewer_page_holds_the_model(tmp_path):
+    """view_model.py writes one self-contained page: the model is in it, text from the model cannot
+    close the script element, and the page loads nothing from elsewhere."""
+    spec = importlib.util.spec_from_file_location("view_model", os.path.join(MODEL_DIR, "view_model.py"))
+    view = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(view)
+    with open(os.path.join(MODEL_DIR, "viewer.html"), encoding="utf-8") as f:
+        template = f.read()
+    assert template.count(view.PLACEHOLDER) == 1
+    assert not re.search(r"""(src|href)\s*=\s*["']?(https?:)?//""", template), "the viewer must not load anything from the network"
+
+    out = tmp_path / "example.html"
+    assert view.main([EXAMPLE, "--out", str(out)]) == 0
+    html = out.read_text(encoding="utf-8")
+    with open(EXAMPLE, encoding="utf-8") as f:
+        model = json.load(f)
+    data = html.split("const MODEL = ", 1)[1].split(";\n</script>", 1)[0]
+    assert json.loads(data) == model
+
+    nasty = {"meta": {"title": "</script><script>alert(1)</script>"}, "nodes": [], "relationships": []}
+    page = view.page(nasty, template)
+    assert page.count("</script>") == template.count("</script>")
+    assert view.main([str(tmp_path / "missing.json")]) == 1
 
 
 def test_workspace_gets_the_pdf_reader():

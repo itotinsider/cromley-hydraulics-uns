@@ -360,6 +360,12 @@ open questions) from `rca-demo/library/`; a person reviews it. Wiki: *Modelling 
 - **Design choices:** failure modes attach to the equipment class, sensors and signals exist per
   unit; work orders, oil samples and logs are `records` sources with join columns, not nodes; an
   agent only writes `review: proposed` and never changes an accepted or rejected item.
+- **The viewer** (`model/view_model.py` + the template `model/viewer.html`) writes `model.html`
+  with the model embedded (`"__MODEL__"` placeholder, `</` escaped), so it opens from disk.
+  Read-only, vanilla JS, no CDN. Layouts are deterministic columns, not a force graph: one step
+  around the selected node, and the `depends_on` chains layered by longest path. Deep links
+  `#near/<id>`, `#dep/<id>`, `#questions` (id URL-encoded) for screenshots. Generated pages are
+  git-ignored.
 - No agent run is recorded yet (ROADMAP `modelling-demo-first-run`): the wiki has no real numbers.
 
 ## Tests and the interface inventory

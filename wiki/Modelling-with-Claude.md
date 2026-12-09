@@ -160,10 +160,34 @@ runs the checker itself before it finishes and may not edit it.
    (the script prints both commands). The model is output you generate yourself: Git ignores the
    file, the repo only holds the hand-made example. The file is sorted, so comparing two runs
    (`diff`) only shows the lines that changed.
-2. Read the **derived** relationships first, then the open questions.
+2. Read the **derived** relationships first, then the open questions. `python3 modelling-demo/model/view_model.py`
+   makes a page to browse the model: see below.
 3. Spot-check a few citations: open the source at the place given and read the quote in context.
 4. Set what you agree with to `"review": "accepted"` and what is wrong to `"rejected"`, with the
    fix, in that file. The next workspace starts from it, and the agent leaves those items alone.
+
+## Browse the model
+
+```bash
+python3 modelling-demo/model/view_model.py                      # your model.json -> model.html
+python3 modelling-demo/model/view_model.py model.example.json   # the hand-made example
+```
+
+The script writes one HTML page with the model inside and prints its address; open it in a
+browser. It needs nothing but Python, and the page works from disk.
+
+- **Left:** the equipment tree (from the `part_of` links), the other node types, and a search on
+  id, tag, name and topic.
+- **Middle, Neighbourhood:** what the selected item is linked to, one step away: what points to it
+  on the left, what it points to on the right, grouped by relationship. Click a box to move
+  there. A **dashed** line is a derived link: click it to read the reasoning and the evidence.
+- **Middle, Dependencies:** the `depends_on` chains, all the way: what an item needs and what
+  needs it (which bearings lose cooling when the strainer blocks).
+- **Middle, Open questions:** every question with its evidence and the items it is about.
+- **Right:** the properties, the evidence quotes with source and place, the review status.
+
+The page is read-only: you still set `accepted` and `rejected` in `model.json`, and run the
+script again to see the change.
 
 See also [RCA with Claude: a guide for engineers](RCA-guide-for-engineers) and
 [Example Unified Namespace](Example-Unified-Namespace).
