@@ -42,8 +42,11 @@ Used on every node and every relationship, at least once.
 ```
 
 - `where`: for a CSV the row's key (`functional_location=CCD-U1-BRG-TGB`), for a document the
-  section, for a drawing the sheet and note.
-- `quote`: at most 25 words, copied exactly. The checker looks for it in the source file.
+  section, for a drawing the sheet and what on it: the note, the table and its row, or the tag
+  (`sheet PID-07 (1 of 2), row Ux-TI-304`).
+- `quote`: at most 25 words, copied exactly. The checker looks for it in the source file. For a
+  PDF that is the text `read_pdf.py` prints: line breaks and repeated spaces don't count, so a
+  quote may run over a line break or over neighbouring cells of one table row.
 
 ## Nodes
 
@@ -61,7 +64,7 @@ Used on every node and every relationship, at least once.
 | --- | --- | --- |
 | `FunctionalLocation` | A place in the plant hierarchy: plant, unit, subunit, maintainable item | Functional location, `CCD-U1-BRG-TGB` |
 | `EquipmentClass` | A kind of equipment that several locations share | `class/turbine-guide-bearing` |
-| `Sensor` | A physical measuring element | Instrument tag, else minted from the location: `CCD-U1-BRG-TGB/TE-PAD1-B` |
+| `Sensor` | A physical measuring element | Instrument tag from the P&IDs, with the unit filled in: `U1-TE-341B`. Minted from the location only when it has none: `CCD-U1-BRG-TGB/TE-OIL` |
 | `Signal` | A published data point | The topic |
 | `FailureMode` | A FMECA row | `FM-01` |
 | `MaintenanceTask` | A PM plan row | `PM-OIL-BRG` |
@@ -119,4 +122,15 @@ python3 model/check_model.py model/model.json --library .
 
 The checker fails on: an unknown type, a relationship whose ends don't exist or have the wrong
 type, a missing citation, a derived relationship without reasoning, a duplicate, a wrong sort
-order, and a quote that is not in the cited source.
+order, a quote that is not in the cited source, and a quote from a PDF it cannot read.
+
+## Reading PDFs
+
+```bash
+python3 model/read_pdf.py library/drwpa/drawings/<file>.pdf --page 4     # one sheet
+python3 model/read_pdf.py library/supplier/<file>.pdf --grep "Element B" # lines with their page
+```
+
+`read_pdf.py` (standard library only) prints the text of a PDF page by page, and the checker reads
+PDFs through it. It reads text drawn with the standard fonts, which is what the library's PDFs
+are; it says so when it cannot read a file (a scan, an embedded font, an encrypted file).

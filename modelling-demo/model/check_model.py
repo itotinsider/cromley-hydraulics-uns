@@ -3,8 +3,9 @@
 
     python3 model/check_model.py model/model.json [--library DIR]
 
-With --library, every quote is looked up in the source file it cites (CSV and text files
-directly, PDFs through `pdftotext` when it is installed). Exit code 1 when anything fails.
+With --library, every quote is looked up in the source file it cites: CSV and text files
+directly, PDFs through read_pdf.py (next to this file; `pdftotext` only for a PDF it cannot read).
+A quote in a PDF that neither can read fails: it cannot be traced. Exit code 1 when anything fails.
 """
 import argparse
 import csv
@@ -14,6 +15,9 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import read_pdf  # noqa: E402
 
 NODE_TYPES = ["EquipmentClass", "FailureMode", "FunctionalLocation", "MaintenanceTask", "Sensor", "Signal"]
 REL_TYPES = {  # type: (from node type, to node type)
@@ -41,9 +45,12 @@ def squash(text):
 def source_text(path):
     """The searchable text of a source file, or None when it can't be read here."""
     if path.suffix.lower() == ".pdf":
-        if not shutil.which("pdftotext"):
-            return None
-        return squash(subprocess.run(["pdftotext", str(path), "-"], capture_output=True, text=True).stdout)
+        try:
+            return squash(read_pdf.read_text(path))
+        except (read_pdf.CannotRead, ValueError, OSError, read_pdf.zlib.error):
+            if not shutil.which("pdftotext"):
+                return None
+            return squash(subprocess.run(["pdftotext", str(path), "-"], capture_output=True, text=True).stdout)
     raw = path.read_text(encoding="utf-8", errors="replace")
     if path.suffix.lower() == ".csv":
         with path.open(newline="", encoding="utf-8", errors="replace") as f:
@@ -106,7 +113,7 @@ def main():
                     if texts[sid] is False:
                         err(f"source {sid}: file not found: {path}")
                     elif texts[sid] is None:
-                        notes.append(f"source {sid}: PDF quotes not checked (pdftotext is not installed)")
+                        err(f"source {sid}: the PDF cannot be read (see read_pdf.py), so its quotes cannot be checked")
                 if texts[sid] and squash(quote) not in texts[sid]:
                     err(f"{owner}: quote not found in {sid}: {quote!r}")
 

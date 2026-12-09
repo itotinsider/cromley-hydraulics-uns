@@ -45,6 +45,7 @@ It uses the document library of the [RCA demo](RCA-demo-walkthrough). The files 
 | [`bot/CLAUDE.md`](https://github.com/itotinsider/cromley-hydraulics-uns/blob/main/modelling-demo/bot/CLAUDE.md) | The agent's ground rules |
 | [`model/MODEL-FORMAT.md`](https://github.com/itotinsider/cromley-hydraulics-uns/blob/main/modelling-demo/model/MODEL-FORMAT.md) | The format of `model.json` and its closed vocabulary |
 | [`model/check_model.py`](https://github.com/itotinsider/cromley-hydraulics-uns/blob/main/modelling-demo/model/check_model.py) | The checker (Python standard library only) |
+| [`model/read_pdf.py`](https://github.com/itotinsider/cromley-hydraulics-uns/blob/main/modelling-demo/model/read_pdf.py) | Prints the text of a library PDF, page by page (standard library only): what the agent quotes from and what the checker checks against |
 | [`model/model.example.json`](https://github.com/itotinsider/cromley-hydraulics-uns/blob/main/modelling-demo/model/model.example.json) | A hand-made example: the Unit 1 turbine guide bearing and what touches it |
 | [`workspace.sh`](https://github.com/itotinsider/cromley-hydraulics-uns/blob/main/modelling-demo/workspace.sh) | Builds an isolated workspace for the agent |
 
@@ -60,7 +61,8 @@ The agent reads them from `CLAUDE.md` at the start of every session. In short:
 | Stated or derived | *Stated*: the source says it. *Derived*: the agent matched two things the sources don't equate. Reviewers read the derived ones first |
 | Flag, don't guess | A doubt becomes an open question, not an entry |
 | Record what the source says, also when it looks wrong | Data is never repaired silently |
-| Keep the site's identifiers | Functional locations, FMECA ids, task ids and topics are the node ids |
+| Keep the site's identifiers | Functional locations, FMECA ids, task ids, instrument tags from the P&IDs and topics are the node ids |
+| Read a drawing twice | The text (`read_pdf.py`) for tags, tables and notes to quote; the picture for what a line connects. A table row or a note *states* a link, a line only shows it: that one is *derived* |
 | Types and instances | A failure mode belongs to the equipment class, not to one of three identical units |
 | Master data, not transactions | Work orders and oil samples are not nodes; the model points to the file and the join column |
 | Never touch what a person decided | Accepted and rejected items are frozen for the agent |
@@ -74,7 +76,7 @@ The full description is in `MODEL-FORMAT.md`. A relationship looks like this:
 ```json
 {
   "type": "read_by",
-  "from": "CCD-U1-BRG-TGB/TE-PAD1-A",
+  "from": "U1-TE-341A",
   "to": "CCD-CTL",
   "basis": "derived",
   "reasoning": "The asset register has no separate location for the Unit 1 controller; CCD-CTL holds the unit controllers.",
@@ -100,8 +102,8 @@ draft that people review line by line.
 `model.example.json` models the Unit 1 turbine guide bearing by hand, from the real library rows.
 It shows what a tree cannot:
 
-- Pad 1 carries a dual-element Pt100. **Element A** goes to the owner's unit controller and shows
-  up as `v1.0/DRWPA/CopperCanyon/Powerhouse/Unit1/TurbineGuideBearingTemp`. **Element B** goes
+- Pad 1 carries a dual-element Pt100, tagged `TE-341A` and `TE-341B` on the P&IDs. **Element A**
+  goes to the owner's unit controller and shows up as `v1.0/DRWPA/CopperCanyon/Powerhouse/Unit1/TurbineGuideBearingTemp`. **Element B** goes
   through junction box JB-U1-04 to the CH monitoring PLC and shows up as
   `v1.0/CH/Fleet/DRWPA/CopperCanyon/CH-FR-1987-0042/Bearings/TGB/PadTemp01`. One pad, two
   sensors, two signals in two trees (see
@@ -115,7 +117,7 @@ And it shows what a draft should leave open. Three questions, all from the docum
 | --- | --- |
 | The asset register puts every maintainable item directly under the unit, also where a matching subunit exists. Is that meant? | The model keeps the stated parent, so the hierarchy is flatter than the naming suggests |
 | The FMECA assumes quarterly oil sampling for FM-01, the PM plan samples every 182 days. Which is right? | The detection score rests on an interval the plant no longer keeps |
-| Do the bearing RTDs have instrument tag numbers? | The documents name them by pad and element only, so their ids are minted |
+| May the model use the CH monitoring PLC's instrument tags from the P&IDs as sensor ids? | The P&IDs say those tags exist on the drawing only, and the CH PLC publishes by topic |
 
 ## Run it
 
@@ -130,7 +132,7 @@ The script builds a workspace outside the repo (`~/ccd-model/<timestamp>/`) with
 topic inventory, the ground rules, the format and the checker. Web access and the repo itself are
 denied in its `.claude/settings.json`. It prints how to start and two prompts:
 
-1. **A first look:** *"Read library/drwpa/records/asset-register.csv and the unit schematics. List
+1. **A first look:** *"Read library/drwpa/records/asset-register.csv, the unit schematics and the P&IDs. List
    the equipment hierarchy of Unit 1 and what you think is missing."* Check the answer against
    what you know before you go on.
 2. **The model:** *"Draft the plant model for Unit 1."*
@@ -147,8 +149,10 @@ python3 modelling-demo/model/check_model.py modelling-demo/model/model.example.j
 The checker fails on an unknown type, a relationship whose ends don't exist or have the wrong
 type, a missing citation, a derived relationship without reasoning, a duplicate, a wrong sort
 order, and **a quote that is not in the cited source**. CSV and text files are read directly,
-PDFs through `pdftotext` when it is installed (without it, PDF quotes are reported as not
-checked). The agent runs the checker itself before it finishes and may not edit it.
+PDFs through `read_pdf.py`, a small reader in the same folder that needs nothing but Python. The
+agent uses the same reader to quote from manuals and drawings, so what it copies is what the
+checker finds. A quote from a PDF the reader cannot open (a scan, for example) fails. The agent
+runs the checker itself before it finishes and may not edit it.
 
 ## Review it like a colleague's draft
 

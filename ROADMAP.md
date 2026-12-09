@@ -90,6 +90,14 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 
 (nothing yet)
 
+### `modelling-pids` — The modelling agent reads the P&IDs
+- **Status:** 🚧 In progress · **Owner:** Claude (for Willem) · **Branch:** `modelling-pids` · **PR:** —
+- **Goal:** the modelling agent uses the P&IDs (instrument tags, instrument index) and can quote from any library PDF: a reader for PDF text that the checker uses too, so PDF quotes are checked everywhere, also in CI.
+- **Touches:** `modelling-demo/model/read_pdf.py` (new), `check_model.py`, `bot/CLAUDE.md`, `MODEL-FORMAT.md`, `model.example.json` (sensor ids from the P&IDs), `workspace.sh`, `tests/test_modelling_demo.py`, the wiki page. No interface change.
+- **Reserves:** —
+- **Done when:** the reader prints the text of every library PDF; the checker checks PDF quotes without `pdftotext` and fails on a PDF it cannot read; the agent rules say how to read drawings; tests green.
+- **Notes:** 2026-12-09 Claude: the reader covers what ReportLab writes (standard fonts, ASCII85 + Flate). Other PDFs need it extended.
+
 ## Planned
 
 (nothing yet)
