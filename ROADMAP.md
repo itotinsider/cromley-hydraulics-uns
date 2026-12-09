@@ -80,7 +80,14 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 
 ## In progress
 
-(nothing yet)
+### `modelling-demo` — An AI modelling agent: from the document library to a draft plant model
+- **Status:** 🚧 In progress · **Owner:** Claude (for Willem) · **Branch:** `modelling-demo` · **PR:** —
+- **Goal:** show how an AI agent drafts a plant model (equipment, sensors, signals, failure modes, tasks and their relationships) from the RCA document library, with a citation for every entry, a human review in a pull request and a checker that refuses invented quotes. For the Deep Dive on IT/OT skills.
+- **Touches:** new `modelling-demo/` (agent instructions, model format, checker, a hand-made example, workspace script), `tests/test_modelling_demo.py`, a wiki page, `CLAUDE.md`. No interface change: no topic, command, scenario or route.
+- **Reserves:** nothing.
+- **Depends on:** `rca-demo-documents` (the library).
+- **Done when:** the example model passes the checker against the library, the tests are green and the wiki page explains how to run it.
+- **Notes:** 2026-12-09 Claude: asked for by Willem. No agent run is recorded in this item; that is a separate idea (`modelling-demo-first-run`).
 
 ## Planned
 
