@@ -80,14 +80,7 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 
 ## In progress
 
-### `modelling-demo` — An AI modelling agent: from the document library to a draft plant model
-- **Status:** 🚧 In progress · **Owner:** Claude (for Willem) · **Branch:** `modelling-demo` · **PR:** —
-- **Goal:** show how an AI agent drafts a plant model (equipment, sensors, signals, failure modes, tasks and their relationships) from the RCA document library, with a citation for every entry, a human review in a pull request and a checker that refuses invented quotes. For the Deep Dive on IT/OT skills.
-- **Touches:** new `modelling-demo/` (agent instructions, model format, checker, a hand-made example, workspace script), `tests/test_modelling_demo.py`, a wiki page, `CLAUDE.md`. No interface change: no topic, command, scenario or route.
-- **Reserves:** nothing.
-- **Depends on:** `rca-demo-documents` (the library).
-- **Done when:** the example model passes the checker against the library, the tests are green and the wiki page explains how to run it.
-- **Notes:** 2026-12-09 Claude: asked for by Willem. No agent run is recorded in this item; that is a separate idea (`modelling-demo-first-run`).
+(nothing yet)
 
 ## Planned
 
@@ -131,6 +124,10 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 (nothing yet)
 
 ## Done
+
+### `modelling-demo` — An AI modelling agent: from the document library to a draft plant model
+- **Status:** ✅ Done · **Owner:** Claude (for Willem) · **Branch:** `modelling-demo` · **PR:** [#11](https://github.com/itotinsider/cromley-hydraulics-uns/pull/11)
+- **Result:** `modelling-demo/`: the agent's ground rules (`bot/CLAUDE.md`), the `plant-model/0.1` format, a checker that looks every quote up in its source, a hand-made example for the Unit 1 turbine guide bearing and `workspace.sh`. Tests for the example and the checker, the wiki page *Modelling with Claude*. No interface change. No agent run yet: see `modelling-demo-first-run`.
 
 ### `scada-hp-hmi` — A high-performance (ISA-101) hydro SCADA for DRWPA
 - **Status:** ✅ Done · **Owner:** Claude (for David and Willem) · **Branch:** `scada-hp-hmi` · **PR:** [#9](https://github.com/itotinsider/cromley-hydraulics-uns/pull/9)
