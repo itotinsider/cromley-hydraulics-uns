@@ -90,14 +90,6 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 
 (nothing yet)
 
-### `modelling-pids` — The modelling agent reads the P&IDs
-- **Status:** 🚧 In progress · **Owner:** Claude (for Willem) · **Branch:** `modelling-pids` · **PR:** —
-- **Goal:** the modelling agent uses the P&IDs (instrument tags, instrument index) and can quote from any library PDF: a reader for PDF text that the checker uses too, so PDF quotes are checked everywhere, also in CI.
-- **Touches:** `modelling-demo/model/read_pdf.py` (new), `check_model.py`, `bot/CLAUDE.md`, `MODEL-FORMAT.md`, `model.example.json` (sensor ids from the P&IDs), `workspace.sh`, `tests/test_modelling_demo.py`, the wiki page. No interface change.
-- **Reserves:** —
-- **Done when:** the reader prints the text of every library PDF; the checker checks PDF quotes without `pdftotext` and fails on a PDF it cannot read; the agent rules say how to read drawings; tests green.
-- **Notes:** 2026-12-09 Claude: the reader covers what ReportLab writes (standard fonts, ASCII85 + Flate). Other PDFs need it extended.
-
 ## Planned
 
 (nothing yet)
@@ -140,6 +132,10 @@ Topic names in Ideas and Planned may not exist yet. That is why this file is not
 (nothing yet)
 
 ## Done
+
+### `modelling-pids` — The modelling agent reads the P&IDs
+- **Status:** ✅ Done · **Owner:** Claude (for Willem) · **Branch:** `modelling-pids` · **PR:** [#13](https://github.com/itotinsider/cromley-hydraulics-uns/pull/13), [#14](https://github.com/itotinsider/cromley-hydraulics-uns/pull/14)
+- **Result:** `modelling-demo/model/read_pdf.py` (standard library only) prints the text of every library PDF; the checker reads PDFs through it, so PDF quotes are checked everywhere and a quote from a PDF it cannot read fails. The agent rules say how to read PDFs and drawings; the example model uses the P&ID instrument tags. `model.json` is generated output, ignored by Git. Open: the reader covers what ReportLab writes; other PDFs need it extended.
 
 ### `modelling-demo` — An AI modelling agent: from the document library to a draft plant model
 - **Status:** ✅ Done · **Owner:** Claude (for Willem) · **Branch:** `modelling-demo` · **PR:** [#11](https://github.com/itotinsider/cromley-hydraulics-uns/pull/11)
