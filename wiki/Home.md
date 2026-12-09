@@ -50,6 +50,7 @@ device management are what the vendors bring: see the [Edge vendor brief](Edge-v
 | Show your edge platform on it | [Edge vendor brief](Edge-vendor-brief), [Failure modes](Failure-modes) |
 | Follow a failure from the control room to an AI-assisted RCA | [RCA demo walkthrough](RCA-demo-walkthrough) |
 | Do such an RCA yourself in Claude, from the documents and data | [RCA with Claude: a guide for engineers](RCA-guide-for-engineers) |
+| Let an AI agent draft a plant model from the same documents, with citations and a human review | [Modelling with Claude: from documents to a plant model](Modelling-with-Claude) |
 | Discuss the business case | [Business model](Business-model) |
 | Change the code | [Development](Development) |
 

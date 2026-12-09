@@ -12,6 +12,7 @@
 - [Failure modes](Failure-modes)
 - [RCA demo walkthrough](RCA-demo-walkthrough)
 - [RCA with Claude: a guide for engineers](RCA-guide-for-engineers)
+- [Modelling with Claude: from documents to a plant model](Modelling-with-Claude)
 
 **Use**
 - [Dam SCADA](Dam-SCADA)
