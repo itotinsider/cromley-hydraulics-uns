@@ -12,7 +12,7 @@ engineer reviews and signs off everything you write.
 
 | Folder | What |
 | --- | --- |
-| `library/` | DRWPA's document library. Start with `library/README.md`. Supplier documents from CH (O&M manual, schematics, service bulletin), DRWPA records (asset register, FMECA, PM plan, work orders, oil analysis, MOC register, shift log), procedures and previous RCA reports |
+| `library/` | DRWPA's document library. Start with `library/README.md`. Supplier documents from CH (O&M manual, schematics, service bulletin), DRWPA drawings (P&IDs with the instrument index), DRWPA records (asset register, FMECA, PM plan, work orders, oil analysis, MOC register, shift log), procedures and previous RCA reports |
 | `historian/` | Historian export of both MQTT trees (DRWPA SCADA tree and the CH monitoring PLC tree per turbine): 1-minute averages for weeks, 1-second values around the event, SCADA event journal, CH PLC alarm log. Start with `historian/README.md` and `historian/tags.csv` |
 
 Use nothing outside this folder, and no general knowledge presented as site fact. If something

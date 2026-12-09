@@ -191,6 +191,14 @@ Markdown sources and deterministic generators.
 
 ![Service bulletin CH-SB-2026-03](images/rca-doc-service-bulletin.png)
 
+### DRWPA drawings (PDF)
+
+| Document | What the RCA needs from it |
+| --- | --- |
+| `DRWPA-DWG-PID-0200` P&IDs, rev D (9 sheets, A3) | Which instrument is the owner's and which is the CH PLC's, per system: water conveyance, unit, bearings, cooling water, governor HPU. Every SCADA point name with its topic, range, alarm and trip setting; the unit protection's cause and effect table; an instrument index for both trees |
+
+![P&ID sheet PID-03: bearings, element A to the unit controller, all other pads to the CH PLC](images/rca-doc-pid-bearings.png)
+
 ### DRWPA records (CSV)
 
 | Record | What it holds for this case |

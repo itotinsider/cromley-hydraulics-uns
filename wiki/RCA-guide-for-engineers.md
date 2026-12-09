@@ -37,7 +37,7 @@ are the same for a real plant.
 
 ```
 RCA-2026-001/
-  library/      manuals, schematics, bulletins, FMECA, PM plan, work orders, oil analysis,
+  library/      manuals, schematics, bulletins, P&IDs, FMECA, PM plan, work orders, oil analysis,
                 MOC register, shift log, procedures, previous RCA reports
   historian/    the data export for THIS event only, with a README and a tag list
   work/         empty: Claude's analysis scripts
